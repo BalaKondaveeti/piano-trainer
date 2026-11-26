@@ -1,0 +1,3 @@
+Piano samples: Salamander Grand Piano V3 by Alexander Holm, licensed under Creative Commons Attribution 3.0 (CC BY 3.0).
+https://creativecommons.org/licenses/by/3.0/
+This folder holds 30 of the original samples (every third semitone), converted to MP3. The app credits the author on its Settings page.

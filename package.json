@@ -1,0 +1,51 @@
+{
+  "name": "piano-trainer",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A piano learning app: falling notes, sheet music, wait mode, play-along scoring, theory lessons. All data stays on your device.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "dev:https": "HTTPS=1 vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "preview:https": "HTTPS=1 vite preview --host",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "e2e": "node scripts/e2e.mjs",
+    "e2e:mic": "node scripts/e2e-mic.mjs",
+    "e2e:offline": "node scripts/e2e-offline.mjs"
+  },
+  "license": "MIT",
+  "homepage": "https://balakondaveeti.github.io/piano-trainer/",
+  "repository": { "type": "git", "url": "git+https://github.com/BalaKondaveeti/piano-trainer.git" },
+  "dependencies": {
+    "fflate": "^0.8.3",
+    "idb": "^8.0.4",
+    "midi-file": "^1.2.4",
+    "pitchy": "^4.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vexflow": "^5.11.0",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@audio-samples/piano-mp3-velocity14": "^1.0.5",
+    "@napi-rs/canvas": "^1.2.1",
+    "@types/node": "^26.6.10",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "fake-indexeddb": "^6.2.8",
+    "jsdom": "^31.0.1",
+    "puppeteer-core": "^25.19.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "workbox-build": "^7.4.1",
+    "workbox-window": "^7.4.1"
+  }
+}
