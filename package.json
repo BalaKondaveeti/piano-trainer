@@ -19,8 +19,12 @@
   },
   "license": "MIT",
   "homepage": "https://balakondaveeti.github.io/piano-trainer/",
-  "repository": { "type": "git", "url": "git+https://github.com/BalaKondaveeti/piano-trainer.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BalaKondaveeti/piano-trainer.git"
+  },
   "dependencies": {
+    "@fontsource-variable/jost": "^5.3.0",
     "fflate": "^0.8.3",
     "idb": "^8.0.4",
     "midi-file": "^1.2.4",

@@ -13,6 +13,7 @@ export interface SongProgress {
   plays: number; // completed full runs (wait or play-along)
   bestStars: 0 | 1 | 2 | 3;
   completed: boolean; // at least one star in some mode
+  learned?: boolean; // the learner marked it as one they can play (Follow mode has no score to earn)
   lastPlayed: number;
   best: { wait?: BestRun; play?: BestRun };
 }
@@ -25,7 +26,7 @@ const better = (a: BestRun | undefined, b: BestRun) =>
 /** Fold a finished run into the song's progress. Listen mode and loop practice never count as scores. */
 export function applyResult(prev: SongProgress | undefined, r: SessionResult, now: number): SongProgress {
   const p: SongProgress = prev ? { ...prev, best: { ...prev.best } } : emptyProgress();
-  if (r.mode === 'listen' || r.loop || r.total === 0) return p;
+  if (r.mode === 'listen' || r.mode === 'follow' || r.loop || r.total === 0) return p;
   const run: BestRun = { accuracy: r.accuracy, stars: r.stars, speed: r.speed, at: now };
   const key = r.mode === 'wait' ? 'wait' : 'play';
   p.best[key] = better(p.best[key], run);
@@ -98,3 +99,5 @@ export function computeStreak(log: PracticeLog, today: Date, minSeconds = MIN_ST
 }
 
 export const minutesOn = (log: PracticeLog, key: string) => Math.floor((log[key] ?? 0) / 60);
+
+export const isSongDone = (p: SongProgress | undefined): boolean => !!p && (p.completed || !!p.learned);

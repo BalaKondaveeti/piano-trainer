@@ -9,7 +9,8 @@ import {
 import { PlayAlongScorer, type Judgement, type ScoreConfig, type ScoreSummary, type ExpectedNote } from './scorer';
 import { WaitTracker } from './waitTracker';
 
-export type Mode = 'wait' | 'play' | 'listen';
+// follow: the song scrolls and lights the keys at your pace, nothing is judged (needs no input at all)
+export type Mode = 'follow' | 'wait' | 'play' | 'listen';
 export type SessionState = 'ready' | 'running' | 'paused' | 'finished';
 export type NoteStatus = 'pending' | 'right' | 'early' | 'late' | 'missed' | 'backing';
 
@@ -27,6 +28,7 @@ export interface SessionConfig {
   metronome: boolean;
   countIn: boolean;
   backing: boolean; // the app plays the hand the learner is not practising
+  hearNotes?: boolean; // follow mode: also play the learner's own hand(s) out loud
   waitLookaheadBeats?: number;
   inputOffsetMs?: number; // subtract from key-press timestamps (Bluetooth / USB delay compensation)
   score?: Partial<ScoreConfig>;
@@ -132,6 +134,10 @@ export class PracticeSession {
     const inRange = (n: SongNote) => n.start >= this.startBeat - 1e-9 && n.start < this.loopEnd - 1e-9;
     if (cfg.mode === 'listen') {
       for (const h of cfg.hand === 'both' ? (['R', 'L'] as Hand[]) : [cfg.hand]) this.soundHands.add(h);
+    } else if (cfg.mode === 'follow') {
+      // Nothing to judge. The app may play the other hand, and optionally the learner's own hand too.
+      if (cfg.hearNotes) for (const h of cfg.hand === 'both' ? (['R', 'L'] as Hand[]) : [cfg.hand]) this.soundHands.add(h);
+      if (cfg.backing && cfg.hand !== 'both') this.soundHands.add(cfg.hand === 'R' ? 'L' : 'R');
     } else {
       this.required = requiredNotes(cfg.song, cfg.hand)
         .filter(inRange)
@@ -266,7 +272,7 @@ export class PracticeSession {
   // ---- input ----------------------------------------------------------------------------
 
   press(midi: number, ts: number): PressOutcome {
-    if (this.state !== 'running' || this.cfg.mode === 'listen') return { status: 'neutral' };
+    if (this.state !== 'running' || this.cfg.mode === 'listen' || this.cfg.mode === 'follow') return { status: 'neutral' };
     const t = ts - (this.cfg.inputOffsetMs ?? 0);
     const p = this.positionAt(t);
 
@@ -335,6 +341,11 @@ export class PracticeSession {
   }
 
   status(noteIndex: number): NoteStatus {
+    if (this.cfg.mode === 'follow' || this.cfg.mode === 'listen') {
+      // The hand being practised (or heard) is drawn in full colour, the other one dimmed.
+      const n = this.song.notes[noteIndex];
+      return this.cfg.hand === 'both' || n.hand === this.cfg.hand ? 'pending' : 'backing';
+    }
     if (this.cfg.mode === 'wait' && this.wait) {
       const gi = this.groupOfIndex.get(noteIndex);
       if (gi === undefined) return this.cfg.mode === 'wait' ? 'backing' : 'pending';

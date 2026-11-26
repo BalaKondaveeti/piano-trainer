@@ -56,7 +56,8 @@ try {
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 
   await page.goto(URL + '#/song/mary-rh', { waitUntil: 'networkidle0' });
-  await page.evaluate(() => { document.querySelector('[data-testid="mic-chip"]').click(); });
+  // The microphone is started from Settings (an optional extra), not from the practice page.
+  await page.evaluate(() => window.__piano.mic.start());
   await page.waitForFunction(() => document.querySelector('[data-testid="mic-banner"]'), { timeout: 8000 });
   check(true, 'mic: permission granted and banner shown');
   const banner = await page.$eval('[data-testid="mic-banner"]', (e) => e.textContent);
@@ -92,7 +93,7 @@ try {
   await page.screenshot({ path: 'e2e-shots/mic.png' });
 
   // stopping the mic clears the banner
-  await page.evaluate(() => document.querySelector('[data-testid="mic-chip"]').click());
+  await page.click('[data-testid="mic-stop"]');
   await sleep(300);
   check(!(await page.$('[data-testid="mic-banner"]')), 'mic: stopping removes the banner');
   check(errors.length === 0, `no console/page errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);

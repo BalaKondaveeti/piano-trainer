@@ -56,6 +56,25 @@ try {
   check(/Mary/.test(firstTitle), `easiest song first ("${firstTitle.slice(0, 40)}")`);
   await page.screenshot({ path: 'e2e-shots/library.png' });
 
+  // --- Follow mode is the default and needs no input at all ---
+  const defaults = await page.evaluate(() => window.__piano.store.getState().settings);
+  check(defaults.mode === 'follow' && defaults.showComputerKeys === false && defaults.hearNotes === false, `defaults: Follow mode, no QWERTY labels, silent (${defaults.mode})`);
+  await page.goto(URL + '#/song/mary-rh', { waitUntil: 'networkidle0' });
+  const modeLabels = await page.$$eval('.controls .seg button', (b) => b.map((x) => x.textContent));
+  check(['Follow', 'Wait', 'Scored', 'Listen'].every((l) => modeLabels.includes(l)), `mode switch offers Follow / Wait / Scored / Listen (${modeLabels.join(', ')})`);
+  const startsBefore = await page.evaluate(() => window.__starts.length);
+  await page.click('[data-testid="start"]');
+  await page.waitForSelector('[data-testid="mark-learned"]', { timeout: 60000 });
+  const silent = await page.evaluate(() => window.__starts.length);
+  check(silent - startsBefore <= 8, `Follow mode finished by itself and stayed quiet (${silent - startsBefore} sounds, only count-in clicks)`);
+  check(/End of the song/.test(await page.$eval('.modal', (e) => e.textContent)), 'Follow mode ends with "End of the song", not a score');
+  await page.click('[data-testid="mark-learned"]');
+  await sleep(150);
+  await page.goto(URL + '#/songs', { waitUntil: 'networkidle0' });
+  const learnedTag = await page.$$eval('.tag.done', (e) => e.map((x) => x.textContent));
+  check(learnedTag.some((t) => /I can play this/.test(t)), 'a song marked "I can play this" is tagged in Practice');
+  await page.evaluate(() => window.__piano.store.getState().updateSettings({ mode: 'wait' }));
+
   // --- Wait mode with the computer keyboard ---
   await page.goto(URL + '#/song/mary-rh', { waitUntil: 'networkidle0' });
   await page.click('[data-testid="start"]');
@@ -185,7 +204,7 @@ try {
   };
 
   // (a) a clean run
-  await openSong('mary-rh', 'Play-along');
+  await openSong('mary-rh', 'Scored');
   await page.click('[data-testid="start"]');
   const rA = await drive('return {}');
   check(rA === 'done', 'play-along: clean run reaches the results dialog');
@@ -198,7 +217,7 @@ try {
   }
 
   // (b) late, wrong and missed notes are judged
-  await openSong('mary-rh', 'Play-along');
+  await openSong('mary-rh', 'Scored');
   await page.click('[data-testid="start"]');
   const rB = await drive('if (i === 2) return { dtMs: 170 }; if (i === 5) return { wrongMidi: 65 }; if (i === 8) return { skip: true }; if (i === 11) return { dtMs: -170 }; return {};');
   check(rB === 'done', 'play-along: imperfect run reaches the results dialog');
@@ -261,10 +280,19 @@ try {
 
   // --- M4: lessons, learning path, streak ---
   await page.goto(URL + '#/', { waitUntil: 'networkidle0' });
-  const nodes = await page.$$eval('[data-testid="path"] .node', (e) => e.length);
-  check(nodes === 26, `learning path lists 26 steps (${nodes})`);
-  const firstNode = await page.$eval('[data-testid="path"] .node', (e) => e.textContent);
-  check(/Finding notes/.test(firstNode) || /✓/.test(firstNode), 'path starts with finding notes on the keyboard');
+  const trackCards = await page.$$eval('[data-testid="tracks"] .track-card', (e) => e.map((x) => x.textContent));
+  check(trackCards.length === 4, `Learn has four separate tracks (${trackCards.length})`);
+  for (const [id, n] of [['read', 8], ['theory', 8], ['mistakes', 7], ['faster', 6]]) {
+    await page.goto(URL + '#/learn/' + id, { waitUntil: 'networkidle0' });
+    const count = await page.$$eval('[data-testid="path"] .node', (e) => e.length);
+    check(count === n, `track "${id}" lists ${n} lessons (${count})`);
+  }
+  await page.screenshot({ path: 'e2e-shots/track.png' });
+  await page.goto(URL + '#/', { waitUntil: 'networkidle0' });
+  const startHere = await page.$eval('[data-testid="start-here"]', (e) => e.textContent);
+  check(/Finding notes/.test(startHere), 'Learn suggests the first lesson to start with');
+  const navLabels = await page.$$eval('.nav a', (a) => a.map((x) => x.textContent));
+  check(navLabels.join() === 'Learn,Practice,Settings', `Learn and Practice are separate tabs (${navLabels.join()})`);
 
   // A wrong key is reported, the right key unlocks the next step.
   await page.goto(URL + '#/lesson/find-notes', { waitUntil: 'networkidle0' });
@@ -328,18 +356,17 @@ try {
   const perfect = Object.values(lessonState).filter((v) => v.bestScore >= 0.99).length;
   check(perfect >= lessonIds.length - 1, `lessons answered correctly score ~100% (${perfect} of ${lessonIds.length} perfect)`);
 
-  // Path shows progress; minutes and streak come from practice time.
+  // Learn shows progress; minutes and streak come from practice time.
   await page.evaluate(() => window.__piano.store.getState().addPracticeSeconds(150));
   await page.goto(URL + '#/', { waitUntil: 'networkidle0' });
-  const doneNodes = await page.$$eval('[data-testid="path"] .node.done', (e) => e.length);
-  check(doneNodes >= 11, `path marks finished lessons and songs (${doneNodes} done)`);
+  const counts = await page.$$eval('[data-testid="tracks"] .track-card .small b', (e) => e.map((x) => Number(x.textContent)));
+  check(counts.join() === '8,8,7,6', `every track shows its lessons as finished (${counts.join('/')})`);
   const todayMin = Number(await page.$eval('[data-testid="today-min"]', (e) => e.textContent));
   const streakDays = Number(await page.$eval('[data-testid="streak"]', (e) => e.textContent));
   check(todayMin >= 2, `today's practice minutes shown (${todayMin})`);
   check(streakDays >= 1, `streak counts today (${streakDays})`);
-  await page.screenshot({ path: 'e2e-shots/path.png' });
-  const nextLabel = await page.$eval('[data-testid="path"] .node.next', (e) => e.textContent);
-  check(/Up next/.test(nextLabel), `an "Up next" item is highlighted ("${nextLabel.slice(0, 50)}...")`);
+  check(!(await page.$('[data-testid="start-here"]')), 'no "start here" once every lesson is done');
+  await page.screenshot({ path: 'e2e-shots/learn.png' });
 
   // --- Mock MIDI: connect, play, and measure latency ---
   await page.goto(URL + '#/settings', { waitUntil: 'networkidle0' });

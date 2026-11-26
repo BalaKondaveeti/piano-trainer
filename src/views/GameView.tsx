@@ -9,6 +9,7 @@ import { buildKeyboard, keyAt, rangeFor, type KeyboardLayout } from './keyboard'
 import { drawGame } from './gameDraw';
 
 const LOOKAHEAD_BEATS = 5;
+const MAX_WHITE_W = 64;
 
 /** Falling-notes view + on-screen keyboard (touch/click plays notes too). */
 export function GameView({ song }: { song: Song }) {
@@ -23,22 +24,28 @@ export function GameView({ song }: { song: Song }) {
 
   useEffect(() => {
     const el = wrap.current!;
+    const box = el.parentElement ?? el;
     const cv = canvas.current!;
+    let whites = 0;
+    for (let m = lo; m <= hi; m++) if (![1, 3, 6, 8, 10].includes(m % 12)) whites++;
     const resize = () => {
-      const w = el.clientWidth;
-      const h = el.clientHeight;
+      // Keys never get absurdly wide on a big screen: the keyboard (and the falling lanes) are centred instead.
+      const w = Math.max(160, Math.min(box.clientWidth, whites * MAX_WHITE_W));
+      const h = box.clientHeight;
+      el.style.left = `${Math.round((box.clientWidth - w) / 2)}px`;
+      el.style.width = `${w}px`;
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       size.current = { w, h, dpr };
       cv.width = Math.round(w * dpr);
       cv.height = Math.round(h * dpr);
       cv.style.width = `${w}px`;
       cv.style.height = `${h}px`;
-      layoutRef.current = buildKeyboard(lo, hi, w);
+      layoutRef.current = buildKeyboard(lo, hi, w, false);
       kbH.current = Math.max(70, Math.min(170, Math.round(h * 0.26), layoutRef.current.whiteW * 5.2));
     };
     resize();
     const ro = new ResizeObserver(resize);
-    ro.observe(el);
+    ro.observe(box);
 
     const ctx = cv.getContext('2d')!;
     let midiConnected = false;
@@ -51,7 +58,7 @@ export function GameView({ song }: { song: Song }) {
       const session = controller.session;
       const settings = useApp.getState().settings;
       const labels = new Map<number, string>();
-      if (!midiConnected) {
+      if (!midiConnected && settings.showComputerKeys) {
         const shift = getKeyboard()?.getOctaveShift() ?? 0;
         for (const k of layout.keys) { const l = midiToKeyLabel(k.midi, shift); if (l) labels.set(k.midi, l); }
       }
@@ -123,7 +130,7 @@ export function GameView({ song }: { song: Song }) {
   }, []);
 
   return (
-    <div ref={wrap} style={{ position: 'absolute', inset: 0 }}>
+    <div ref={wrap} style={{ position: 'absolute', top: 0, bottom: 0 }}>
       <canvas ref={canvas} data-testid="game-canvas" />
     </div>
   );

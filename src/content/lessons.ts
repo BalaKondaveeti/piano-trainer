@@ -42,7 +42,7 @@ export const DEFAULT_RANGE: [number, number] = [48, 83]; // C3 .. B5
 const C4 = 60, D4 = 62, E4 = 64, F4 = 65, G4 = 67, A4 = 69, B4 = 71, C5 = 72;
 const q = (n = 1): { dur: number; rest?: boolean }[] => Array.from({ length: n }, () => ({ dur: 1 }));
 
-export const LESSONS: Lesson[] = [
+const CORE_LESSONS: Lesson[] = [
   {
     id: 'find-notes',
     title: 'Finding notes on the keyboard',
@@ -67,7 +67,7 @@ export const LESSONS: Lesson[] = [
         visual: { type: 'keys', highlight: [60, 62, 64, 65, 67, 69, 71, 72], names: true },
       },
       { kind: 'note', title: 'Middle C', prompt: 'Play middle C: the C nearest the middle of the keyboard.', accept: [C4],
-        hint: 'On your computer keyboard, middle C is the Q key. On a piano it is usually the C just left of the keyboard\'s centre.', success: 'Middle C is called C4. Your right thumb will live here for your first songs.', hintKeys: [C4] },
+        hint: 'On a piano it is usually the C just left of the keyboard\'s centre.', success: 'Middle C is called C4. Your right thumb will live here for your first songs.', hintKeys: [C4] },
       { kind: 'sequence', title: 'Walk up', prompt: 'Play C D E F G, going up one white key at a time.', notes: [C4, D4, E4, F4, G4], fingers: [1, 2, 3, 4, 5],
         hint: 'Start on middle C and move right, always to the next white key.', success: 'That is a five-finger position: one finger per note.' },
       { kind: 'choice', title: 'Quick check', prompt: 'Which white key sits between the two black keys of a pair?', options: ['C', 'D', 'E'], answer: 1, explain: 'D is in the middle of the pair. C is on the left and E on the right.', visual: { type: 'keys', highlight: [], names: false } },
@@ -285,4 +285,10 @@ export const LESSONS: Lesson[] = [
   },
 ];
 
+export const LESSONS: Lesson[] = [...CORE_LESSONS, ...READ_LESSONS, ...THEORY_LESSONS, ...MISTAKE_LESSONS, ...FASTER_LESSONS];
+
 export const getLesson = (id: string): Lesson | undefined => LESSONS.find((l) => l.id === id);
+
+import { READ_LESSONS } from './lessons-read';
+import { THEORY_LESSONS } from './lessons-theory';
+import { MISTAKE_LESSONS, FASTER_LESSONS } from './lessons-habits';

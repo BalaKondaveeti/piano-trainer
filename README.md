@@ -4,7 +4,7 @@
 
 ![Practice screen: falling notes on the left, sheet music on the right](docs/screenshot.png)
 
-A piano learning app that runs in the browser: falling-note game view and engraved sheet music (side by side or switchable), Wait / Play-along / Listen modes, hands separate or together, loops, metronome, scoring, ten short theory lessons answered on your keyboard, a learning path with daily goal and streak, and import of your own MIDI or MusicXML files.
+A piano learning app that runs in the browser, in a Bauhaus look. **Learn** has four separate tracks of short lessons (read sheet music, music theory basics, beginner mistakes, learn faster). **Practice** has songs with a falling-notes view zoomed to the song's range and engraved sheet music (side by side or switchable), hands separate or together, loops and speed control, plus import of your own MIDI or MusicXML files. It works with no connection at all: in the default *Follow* mode the song scrolls and lights the keys and you play them on your piano (headphones are fine). MIDI and the microphone are optional extras.
 Everything is stored on your device (IndexedDB). There are no accounts and nothing is uploaded.
 
 ## Run it
@@ -22,7 +22,7 @@ Open it in **Chrome or Edge on a laptop** if you want to plug in a piano (see be
 | --- | --- |
 | `npm run build` | type-check and build the app into `dist/` (installable, works offline) |
 | `npm run preview` | serve the built app |
-| `npm run test` | 217 unit tests (note matching, timing and scoring, sheet layout, lessons, importers, mic note tracker) |
+| `npm run test` | 224 unit tests (note matching, timing and scoring, sheet layout, lessons, importers, mic note tracker) |
 | `npm run e2e` | full browser test in headless Chrome against the build (needs `npm run build` first) |
 | `npm run e2e:mic` | microphone test using Chrome's fake microphone playing a recording |
 | `npm run e2e:offline` | installs the service worker, goes offline, reloads, checks songs, sheet music and sound |
@@ -30,15 +30,17 @@ Open it in **Chrome or Edge on a laptop** if you want to plug in a piano (see be
 
 The e2e scripts use the system Chrome at `/usr/bin/google-chrome`; set `CHROME=/path/to/chrome` to change that. Screenshots go to `e2e-shots/`.
 
-## Connect your digital piano
+## Connect your digital piano (optional)
+
+You do not need to. In Follow mode the app just shows what to play. Connecting a piano over MIDI lets the app check what you play (Wait and Scored modes) and tick off lesson questions automatically. Without it, lesson questions can be answered on the on-screen keys or with "I played it on my piano".
 
 1. Plug the piano into the computer with a USB cable (most weighted-key pianos have a "USB to host" port), or pair it over Bluetooth MIDI.
-2. Open the app in **Chrome or Edge** (desktop) or **Chrome on Android**. Click **Connect piano** in the top bar, or Settings, Connect piano (Web MIDI). Allow the permission prompt.
-3. The top-right chip turns green and shows your piano's name. Play a key; the keyboard on screen lights up.
+2. Open the app in **Chrome or Edge** (desktop) or **Chrome on Android**. Go to Settings, Connect your piano, **Connect piano (Web MIDI)**. Allow the permission prompt.
+3. A chip in the top bar turns green and shows your piano's name. Play a key; the keyboard on screen lights up.
 
 Notes on sound: your piano already makes its own sound, so the app does not play a second one by default (you would hear it twice, slightly out of sync). If your piano's speakers are off or you use headphones on the computer, turn on "Also play piano sound from this app" in Settings.
 
-Bluetooth MIDI often adds some delay. If Play-along calls you late while you feel on time, raise the timing offset in Settings.
+Bluetooth MIDI often adds some delay. If Scored mode calls you late while you feel on time, raise the timing offset in Settings.
 
 On macOS, Bluetooth MIDI must first be paired in the Audio MIDI Setup app (Window, Show MIDI Studio, Bluetooth). Chrome then sees it like any other device. On Windows, Chrome can usually see a Bluetooth MIDI piano once Windows has paired it, but that has not been tested.
 
@@ -49,7 +51,7 @@ A native iOS app (CoreMIDI) would give the phone real piano input, but needs a M
 
 ## No MIDI cable? Use the microphone
 
-Settings, Microphone, **Start listening** (or the "Use microphone" chip on any song). Put the device near the piano in a fairly quiet room.
+Settings, Microphone, **Start listening**. Put the device near the piano in a fairly quiet room.
 
 * It recognises one pitch at a time. Melodies work well. Chords are hard for a single-pitch detector, so with the microphone on, hearing any one note of a chord counts for the whole chord, and the app says so in a banner.
 * It matches notes by pitch name, so an octave slip is forgiven.
@@ -59,11 +61,13 @@ Settings, Microphone, **Start listening** (or the "Use microphone" chip on any s
 
 ## Other ways to play
 
-The computer keyboard is a piano: bottom row (Z to /) starts at C3, top row (Q to P) at C4, number keys and S D G H J L are the black keys, `-` and `=` shift an octave, Space starts and pauses. You can also tap the on-screen keys.
+The practice modes are **Follow** (default: nothing is judged, optional "Hear the notes"), **Wait** (the song waits for the right key), **Scored** (timing is scored; needs MIDI or the microphone) and **Listen**. Mark a song "I can play this" when it feels comfortable.
+
+The computer keyboard is a piano too: bottom row (Z to /) starts at C3, top row (Q to P) at C4, number keys and S D G H J L are the black keys, `-` and `=` shift an octave, Space starts and pauses. You can also tap the on-screen keys. The on-screen keys show note names; letters for the computer keyboard are off unless you turn them on in Settings.
 
 ## Importing your own songs
 
-Songs, Import a song. Choose a `.mid` / `.midi`, `.musicxml` / `.xml` or compressed `.mxl` file, check which track is the right hand and which the left (or split one track at middle C), and add it. Files are read in the browser and never leave the device. The app does not ship or fetch copyrighted songs; use arrangements you made, public-domain scores (MuseScore, IMSLP, Mutopia) or files you have the right to use.
+Practice, Import a song. Choose a `.mid` / `.midi`, `.musicxml` / `.xml` or compressed `.mxl` file, check which track is the right hand and which the left (or split one track at middle C), and add it. Files are read in the browser and never leave the device. The app does not ship or fetch copyrighted songs; use arrangements you made, public-domain scores (MuseScore, IMSLP, Mutopia) or files you have the right to use.
 
 ## Speed and latency (measured)
 
@@ -73,8 +77,8 @@ Songs, Import a song. Choose a `.mid` / `.midi`, `.musicxml` / `.xml` or compres
 ## What is in the box
 
 * 8 public-domain songs (Mary Had a Little Lamb, Twinkle Twinkle, Ode to Joy, Au Clair de la Lune, Jingle Bells, Minuet in G, a simplified Pachelbel Canon in D, the opening of Für Elise), each in a right-hand and a hands-together arrangement written for this app, ordered from easiest to hardest, with stars and best score.
-* 10 theory lessons: finding notes, treble staff, bass staff, note lengths, rests and time, steps and skips, accidentals, scales, triads, lead sheets. Every question is answered on the keyboard (a real piano, the computer keyboard or the screen).
-* A 26-step learning path that mixes lessons and songs, with a daily-minutes goal and streak.
+* 29 short lessons in four separate tracks: **Read sheet music** (8), **Music theory basics** (8), **Beginner mistakes** (7) and **Learn faster** (6). Questions are answered on a piano, the computer keyboard or the screen keys.
+* A daily-minutes goal and streak on the Learn page.
 
 ## Hosting
 
@@ -90,6 +94,7 @@ This project is MIT licensed (see `LICENSE`). No third-party code was forked or 
 | zustand | MIT | state |
 | idb | ISC | IndexedDB access |
 | VexFlow (with its bundled Bravura and Academico fonts, SIL OFL) | MIT | engraving sheet music |
+| Jost font (via @fontsource-variable/jost) | SIL OFL 1.1 | the app's typeface |
 | pitchy | MIT | pitch detection for the microphone |
 | midi-file | MIT | reading MIDI files |
 | fflate | MIT | unzipping `.mxl` files |

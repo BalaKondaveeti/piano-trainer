@@ -5,7 +5,7 @@ import type { Song } from '../core/song';
 import { beatsPerMeasure, measureOfBeat } from '../core/song';
 import { spelledName } from '../core/music';
 import type { NoteStatus } from '../engine/session';
-import { COLORS, handColor } from '../ui/colors';
+import { COLORS, handColor, onColor } from '../ui/colors';
 import {
   drawKeyboard, type KeyboardLayout, type KeyTint, type PressStatus,
 } from './keyboard';
@@ -53,7 +53,7 @@ export function drawGame(ctx: CanvasRenderingContext2D, f: GameFrame) {
   ctx.fillRect(0, 0, W, H);
   for (const k of layout.keys) {
     if (k.black) continue;
-    ctx.strokeStyle = (k.midi % 12 === 0) ? 'rgba(255,255,255,0.10)' : COLORS.grid;
+    ctx.strokeStyle = (k.midi % 12 === 0) ? 'rgba(17,17,17,0.22)' : COLORS.grid;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(Math.round(k.x) + 0.5, 0);
@@ -65,7 +65,7 @@ export function drawGame(ctx: CanvasRenderingContext2D, f: GameFrame) {
   if (f.loop) {
     const y1 = yOf(f.loop.end);
     const y2 = yOf(f.loop.start);
-    ctx.fillStyle = 'rgba(124,156,255,0.07)';
+    ctx.fillStyle = 'rgba(224,58,47,0.10)';
     ctx.fillRect(0, Math.max(0, y1), W, Math.min(kbTop, y2) - Math.max(0, y1));
   }
 
@@ -82,8 +82,8 @@ export function drawGame(ctx: CanvasRenderingContext2D, f: GameFrame) {
     ctx.lineTo(W, Math.round(y) + 0.5);
     ctx.stroke();
     if (isBar && b < song.measures * bar) {
-      ctx.fillStyle = 'rgba(255,255,255,0.42)';
-      ctx.font = '600 11px system-ui, sans-serif';
+      ctx.fillStyle = 'rgba(17,17,17,0.55)';
+      ctx.font = '700 11px Jost Variable, system-ui, sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText(String(measureOfBeat(song, b) + 1), 6, y - 4);
     }
@@ -115,38 +115,30 @@ export function drawGame(ctx: CanvasRenderingContext2D, f: GameFrame) {
     if (st === 'backing') alpha = 0.38;
     else if (st === 'right') { fill = COLORS.good; alpha = 0.55; }
     else if (st === 'early' || st === 'late') { fill = COLORS.early; alpha = 0.6; }
-    else if (st === 'missed') { fill = '#8b94a3'; alpha = 0.28; }
+    else if (st === 'missed') { fill = '#9b968a'; alpha = 0.35; }
 
     ctx.globalAlpha = alpha;
     ctx.fillStyle = fill;
-    roundRect(ctx, x, yTop + 1.5, w, h, Math.min(7, w / 3));
+    roundRect(ctx, x, yTop + 1.5, w, h, Math.min(3, w / 4));
     ctx.fill();
-    if (!key.black) {
-      ctx.globalAlpha = alpha * 0.9;
-      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    } else {
-      ctx.globalAlpha = alpha;
-      ctx.strokeStyle = 'rgba(0,0,0,0.5)';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-    }
+    ctx.strokeStyle = COLORS.ink;
+    ctx.lineWidth = 2;
+    ctx.stroke();
     ctx.globalAlpha = 1;
 
     // Labels on the note.
     if ((f.showNames || f.showFingers) && st !== 'missed') {
       ctx.textAlign = 'center';
       const cx = x + w / 2;
-      const dark = '#0b1220';
+      const txt = onColor(fill);
       if (f.showNames && h >= 17 && w >= 12) {
-        ctx.fillStyle = dark;
-        ctx.font = `700 ${Math.max(9, Math.min(13, w * 0.5))}px system-ui, sans-serif`;
+        ctx.fillStyle = txt;
+        ctx.font = `700 ${Math.max(10, Math.min(16, w * 0.5))}px Jost Variable, system-ui, sans-serif`;
         ctx.fillText(spelledName(n.midi, song.key), cx, yTop + 1.5 + h - 5);
       }
       if (f.showFingers && n.finger && h >= (f.showNames ? 34 : 18) && w >= 12) {
-        ctx.fillStyle = 'rgba(11,18,32,0.78)';
-        ctx.font = `800 ${Math.max(10, Math.min(14, w * 0.55))}px system-ui, sans-serif`;
+        ctx.fillStyle = txt;
+        ctx.font = `800 ${Math.max(10, Math.min(15, w * 0.55))}px Jost Variable, system-ui, sans-serif`;
         ctx.fillText(String(n.finger), cx, yTop + 1.5 + 13);
       }
     }
@@ -160,11 +152,8 @@ export function drawGame(ctx: CanvasRenderingContext2D, f: GameFrame) {
   ctx.restore();
 
   // Hit line.
-  const grad = ctx.createLinearGradient(0, kbTop - 3, 0, kbTop);
-  grad.addColorStop(0, 'rgba(255,255,255,0)');
-  grad.addColorStop(1, 'rgba(255,255,255,0.55)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, kbTop - 3, W, 3);
+  ctx.fillStyle = COLORS.ink;
+  ctx.fillRect(0, kbTop - 4, W, 4);
 
   // Judgement toast ("Early", "Late", "Wrong note").
   if (f.toast && f.toast.age < 700) {
@@ -172,7 +161,7 @@ export function drawGame(ctx: CanvasRenderingContext2D, f: GameFrame) {
     const color = f.toast.status === 'bad' ? COLORS.bad : f.toast.status === 'early' ? COLORS.early : COLORS.good;
     ctx.globalAlpha = a;
     ctx.fillStyle = color;
-    ctx.font = '700 22px system-ui, sans-serif';
+    ctx.font = '800 24px Jost Variable, system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(f.toast.text, W / 2, kbTop - 24 - (1 - a) * 16);
     ctx.globalAlpha = 1;

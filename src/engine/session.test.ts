@@ -334,3 +334,63 @@ describe('PracticeSession - note status for the display', () => {
     expect(w.status(1)).toBe('pending');
   });
 });
+
+describe('PracticeSession - follow mode', () => {
+  function collect(s: PracticeSession, endMs: number) {
+    const events: ScheduledEvent[] = [];
+    for (let t = 0; t <= endMs && s.state === 'running'; t += 25) {
+      s.tick(t);
+      events.push(...s.drainScheduled(t, 120));
+    }
+    return events.filter((e) => e.kind === 'note');
+  }
+
+  it('runs to the end by itself with no input and scores nothing', () => {
+    const mary = song('mary-rh');
+    let result: ReturnType<PracticeSession['result']> | undefined;
+    const s = new PracticeSession(cfg({ song: mary, mode: 'follow' }), { onFinish: (r) => (result = r) });
+    s.start(0);
+    run(s, 60000, undefined, 25);
+    expect(s.state).toBe('finished');
+    expect(result!.mode).toBe('follow');
+    expect(result!.wrong).toBe(0);
+  });
+
+  it('is silent by default: no notes are played out loud', () => {
+    const both = song('mary-both');
+    const s = new PracticeSession(cfg({ song: both, mode: 'follow', hand: 'R' }));
+    s.start(0);
+    expect(collect(s, 80000)).toHaveLength(0);
+  });
+
+  it('can play your own hand (hearNotes) and the other hand (backing)', () => {
+    const both = song('mary-both');
+    const mine = new PracticeSession(cfg({ song: both, mode: 'follow', hand: 'R', hearNotes: true }));
+    mine.start(0);
+    expect(collect(mine, 80000)).toHaveLength(both.notes.filter((n) => n.hand === 'R').length);
+    const all = new PracticeSession(cfg({ song: both, mode: 'follow', hand: 'R', hearNotes: true, backing: true }));
+    all.start(0);
+    expect(collect(all, 80000)).toHaveLength(both.notes.length);
+    const other = new PracticeSession(cfg({ song: both, mode: 'follow', hand: 'R', backing: true }));
+    other.start(0);
+    expect(collect(other, 80000).every((e) => e.hand === 'L')).toBe(true);
+  });
+
+  it('pressing keys is never judged', () => {
+    const mary = song('mary-rh');
+    const s = new PracticeSession(cfg({ song: mary, mode: 'follow' }));
+    s.start(0);
+    s.tick(100);
+    expect(s.press(30, 100).status).toBe('neutral');
+  });
+
+  it('draws the practised hand in full colour and the other hand dimmed', () => {
+    const both = song('mary-both');
+    const s = new PracticeSession(cfg({ song: both, mode: 'follow', hand: 'R' }));
+    s.start(0);
+    const iR = both.notes.findIndex((n) => n.hand === 'R');
+    const iL = both.notes.findIndex((n) => n.hand === 'L');
+    expect(s.status(iR)).toBe('pending');
+    expect(s.status(iL)).toBe('backing');
+  });
+});

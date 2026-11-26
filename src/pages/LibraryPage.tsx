@@ -4,17 +4,18 @@ import { getLesson } from '../content/lessons';
 import type { Song } from '../core/song';
 import { useApp } from '../store/store';
 import { Dots, Stars } from '../ui/widgets';
+import { isSongDone } from '../store/progress';
 
 export function LibraryPage() {
   const progress = useApp((s) => s.songProgress);
   const imported = useApp((s) => s.importedSongs);
-  const done = BUILTIN_SONGS.filter((s) => progress[s.id]?.completed).length;
+  const done = BUILTIN_SONGS.filter((s) => isSongDone(progress[s.id])).length;
   return (
     <div className="page stack">
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div>
-          <h1>Songs</h1>
-          <p className="dim">Ordered from easiest to hardest. {done} of {BUILTIN_SONGS.length} finished.</p>
+          <h1>Practice</h1>
+          <p className="dim">Songs from easiest to hardest. Open one and follow the lit-up keys on your piano. {done} of {BUILTIN_SONGS.length} learned. Lessons are in the Learn tab.</p>
         </div>
         <a className="btn" href="#/import" data-testid="import-link">Import a song</a>
       </div>
@@ -42,7 +43,7 @@ function SongList({ songs, removable = false }: { songs: Song[]; removable?: boo
               <h3>
                 {s.title}
                 <span className={`tag ${s.version}`}>{s.version === 'rh' ? 'Right hand' : s.version === 'both' ? 'Hands together' : 'Imported'}</span>
-                {p?.completed && <span className="tag done">✓ Finished</span>}
+                {isSongDone(p) && <span className="tag done">✓ I can play this</span>}
               </h3>
               <div className="meta">
                 <Dots n={s.difficulty} />
@@ -67,7 +68,7 @@ function SongList({ songs, removable = false }: { songs: Song[]; removable?: boo
                   if (window.confirm(`Remove "${s.title}" from your songs?`)) void remove(s.id);
                 }}>Remove</button>
               )}
-              <span className="dim small">{p?.best.wait || p?.best.play ? `Best ${Math.round(Math.max(p.best.wait?.accuracy ?? 0, p.best.play?.accuracy ?? 0) * 100)}%` : 'Not played yet'}</span>
+              <span className="dim small">{p?.best.wait || p?.best.play ? `Best ${Math.round(Math.max(p.best.wait?.accuracy ?? 0, p.best.play?.accuracy ?? 0) * 100)}%` : (p?.plays ? 'Played' : 'Not played yet')}</span>
             </div>
           </a>
         );

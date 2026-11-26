@@ -9,11 +9,12 @@ import { useApp, type Settings } from '../store/store';
 import { GameView } from '../views/GameView';
 import { SheetView } from '../views/SheetView';
 import { Modal, Seg, Stars, Toggle } from '../ui/widgets';
-import { MicBanner, MicChip } from '../ui/MicUI';
+import { MicBanner } from '../ui/MicUI';
 
 const MODE_HELP: Record<Mode, string> = {
+  follow: 'Watch the keys light up and play them on your piano at your own pace. Nothing is checked.',
   wait: 'The song waits for you. Play the lit-up keys at your own pace.',
-  play: 'The song keeps moving and scores your timing.',
+  play: 'The song keeps moving and scores your timing (needs a connected piano or microphone).',
   listen: 'Sit back and hear how it should sound.',
 };
 
@@ -42,6 +43,7 @@ function Practice({ song }: { song: Song }) {
   const settings = useApp((s) => s.settings);
   const update = useApp((s) => s.updateSettings);
   const record = useApp((s) => s.recordSongResult);
+  const setLearned = useApp((s) => s.setSongLearned);
   const progress = useApp((s) => s.songProgress[song.id]);
 
   // With the microphone as the input: notes match by pitch class, a chord counts if one note is heard, and anything
@@ -68,7 +70,7 @@ function Practice({ song }: { song: Song }) {
     const s = new PracticeSession(
       {
         song, mode: settings.mode, hand, speed: settings.speed, loop,
-        metronome, countIn, backing,
+        metronome, countIn, backing, hearNotes: settings.hearNotes,
         inputOffsetMs: settings.inputOffsetMs,
         ...(micOn ? { pitchMatch: 'pitchClass' as const, score: { chordLeniency: true } } : {}),
       },
@@ -78,7 +80,7 @@ function Practice({ song }: { song: Song }) {
     );
     controller.setSession(s);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [song, settings.mode, hand, settings.speed, loopOn, loopFrom, loopTo, metronome, countIn, backing, micOn, settings.inputOffsetMs]);
+  }, [song, settings.mode, hand, settings.speed, loopOn, loopFrom, loopTo, metronome, countIn, backing, settings.hearNotes, micOn, settings.inputOffsetMs]);
 
   // A changed option starts a fresh run (nothing is lost - nothing was scored yet that matters).
   useEffect(() => { build(); }, [build]);
@@ -159,7 +161,10 @@ function Practice({ song }: { song: Song }) {
         <span className="tag">{song.version === 'rh' ? 'Right hand' : song.version === 'both' ? 'Hands together' : 'Imported'}</span>
         <span className="dim small">{song.timeSig[0]}/{song.timeSig[1]} · key of {song.key} · ♩={Math.round(song.tempo * settings.speed)}</span>
         <span className="spacer" />
-        <MicChip />
+        <button className={`btn small ${progress?.learned ? 'primary' : ''}`} data-testid="learned"
+          onClick={() => setLearned(song.id, !progress?.learned)} title="Mark this song as one you can play">
+          {progress?.learned ? '✓ I can play this' : 'I can play this'}
+        </button>
         {progress && progress.plays > 0 && <span className="row small dim">Best <Stars n={progress.bestStars} /> {bestRun ? `${Math.round(bestRun.accuracy * 100)}%` : ''}</span>}
       </div>
 
@@ -180,7 +185,7 @@ function Practice({ song }: { song: Song }) {
               <button className="btn primary" style={{ fontSize: '1.15rem', padding: '12px 28px' }} onClick={toggle} data-testid="start">
                 ▶ Start
               </button>
-              <span className="dim small">or press <kbd>Space</kbd>. Play on your piano, or use the computer keyboard / tap the keys.</span>
+              <span className="dim small center">{START_HELP[settings.mode]}</span>
             </div>
           </div>
         )}
@@ -196,7 +201,7 @@ function Practice({ song }: { song: Song }) {
             { value: 'game', label: 'Game' }, { value: 'sheet', label: 'Sheet' }, { value: 'both', label: 'Both' },
           ]} />
           <Seg<Mode> value={settings.mode} onChange={(mode) => update({ mode })} options={[
-            { value: 'wait', label: 'Wait' }, { value: 'play', label: 'Play-along' }, { value: 'listen', label: 'Listen' },
+            { value: 'follow', label: 'Follow' }, { value: 'wait', label: 'Wait' }, { value: 'play', label: 'Scored' }, { value: 'listen', label: 'Listen' },
           ]} />
           <Seg<HandSel> value={hand} onChange={(h) => update({ hand: h })} options={[
             { value: 'R', label: 'Right' },
@@ -213,6 +218,9 @@ function Practice({ song }: { song: Song }) {
         <div className="group more">
           <Toggle checked={metronome} onChange={(v) => update({ metronome: v })} title={quiet ? 'Muted while the microphone is listening (no headphones)' : undefined}>Metronome</Toggle>
           <Toggle checked={countIn} onChange={(v) => update({ countIn: v })} title={quiet ? 'Muted while the microphone is listening (no headphones)' : undefined}>Count-in</Toggle>
+          {settings.mode === 'follow' && (
+            <Toggle checked={settings.hearNotes} onChange={(v) => update({ hearNotes: v })} title="Play your hand out loud from this device">Hear the notes</Toggle>
+          )}
           <Toggle checked={backing} onChange={(v) => update({ backing: v })} title="The app plays the hand you are not practising">Play the other hand</Toggle>
           <Toggle checked={settings.gameNoteNames && settings.sheetNoteNames} onChange={(v) => update({ gameNoteNames: v, sheetNoteNames: v })}>Note names</Toggle>
           <Toggle checked={settings.fingers} onChange={(v) => update({ fingers: v })}>Fingers</Toggle>
@@ -238,21 +246,33 @@ function Practice({ song }: { song: Song }) {
           onAgain={() => { build(); controller.begin(); }}
           onClose={() => setResult(null)}
           onNext={next ? () => go(`/song/${next.id}`) : undefined}
+          learned={!!progress?.learned}
+          onLearned={() => setLearned(song.id, true)}
         />
       )}
     </div>
   );
 }
 
+const START_HELP: Record<Mode, string> = {
+  follow: 'Play along on your piano as the keys light up. Or tap the on-screen keys to try it.',
+  wait: 'The song waits until you press the right key: on your piano, the screen keys or your keyboard.',
+  play: 'The song keeps moving and scores you. Needs a connected piano or the microphone.',
+  listen: 'Just listen. Turn the sound on your phone up.',
+};
+
 const clampBar = (v: string, max: number) => Math.max(1, Math.min(max, Math.round(Number(v) || 1)));
 
-function ResultModal({ result: r, best, onAgain, onClose, onNext }: {
+function ResultModal({ result: r, best, onAgain, onClose, onNext, learned, onLearned }: {
   result: SessionResult;
   best: { bestStars: number } | undefined;
   onAgain: () => void;
   onClose: () => void;
   onNext?: () => void;
+  learned: boolean;
+  onLearned: () => void;
 }) {
+  if (r.mode === 'follow') return <FollowDone onAgain={onAgain} onClose={onClose} onNext={onNext} learned={learned} onLearned={onLearned} />;
   const listen = r.mode === 'listen';
   const counted = !listen && !r.loop;
   const pct = Math.round(r.accuracy * 100);
@@ -281,6 +301,25 @@ function ResultModal({ result: r, best, onAgain, onClose, onNext }: {
       <div className="row" style={{ justifyContent: 'center', marginTop: 8 }}>
         <button className="btn primary" onClick={onAgain} data-testid="again">Play again</button>
         {onNext && r.stars >= 1 && <button className="btn" onClick={onNext}>Next song →</button>}
+        <button className="btn ghost" onClick={onClose}>Close</button>
+      </div>
+    </Modal>
+  );
+}
+
+function FollowDone({ onAgain, onClose, onNext, learned, onLearned }: {
+  onAgain: () => void; onClose: () => void; onNext?: () => void; learned: boolean; onLearned: () => void;
+}) {
+  return (
+    <Modal onClose={onClose}>
+      <h2 style={{ textAlign: 'center' }}>End of the song</h2>
+      <p style={{ textAlign: 'center' }}>
+        {learned ? 'Marked as one you can play. Nice.' : 'Could you play it along with the screen? If it felt comfortable, mark it. If not, go again slower or one hand at a time.'}
+      </p>
+      <div className="row" style={{ justifyContent: 'center', marginTop: 8, flexWrap: 'wrap' }}>
+        {!learned && <button className="btn primary" onClick={() => { onLearned(); }} data-testid="mark-learned">✓ I can play this</button>}
+        <button className={`btn ${learned ? 'primary' : ''}`} onClick={onAgain} data-testid="again">Play again</button>
+        {onNext && <button className="btn" onClick={onNext}>Next song →</button>}
         <button className="btn ghost" onClick={onClose}>Close</button>
       </div>
     </Modal>

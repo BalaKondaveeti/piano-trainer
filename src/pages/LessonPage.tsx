@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_RANGE, getLesson, type ChoiceStep, type ChordStep, type NoteStep, type RhythmStep, type SequenceStep, type Step, type Visual } from '../content/lessons';
-import { LEARNING_PATH } from '../content/path';
+import { nextLessonInTrack, trackOfLesson } from '../content/tracks';
 import { midiToName } from '../core/music';
 import { audio } from '../audio/engine';
 import { usePracticeClock } from '../app/hooks';
@@ -29,7 +29,7 @@ export function LessonPage({ lessonId }: { lessonId: string }) {
   const [finished, setFinished] = useState<number | null>(null);
 
   if (!ready) return null;
-  if (!lesson) return <div className="page"><h2>Lesson not found</h2><a className="btn" href="#/">Back to your path</a></div>;
+  if (!lesson) return <div className="page"><h2>Lesson not found</h2><a className="btn" href="#/">Back to Learn</a></div>;
   const step = lesson.steps[index];
 
   const next = () => {
@@ -49,7 +49,7 @@ export function LessonPage({ lessonId }: { lessonId: string }) {
   return (
     <div className="page stack" style={{ maxWidth: 760 }}>
       <div className="row">
-        <a className="btn ghost small" href="#/">← Path</a>
+        <a className="btn ghost small" href={trackOfLesson(lesson.id) ? `#/learn/${trackOfLesson(lesson.id)!.id}` : '#/'}>← {trackOfLesson(lesson.id)?.title ?? 'Learn'}</a>
         <h2>{lesson.title}</h2>
         <span className="spacer" />
         <span className="dim small">Step {index + 1} of {lesson.steps.length}</span>
@@ -60,6 +60,11 @@ export function LessonPage({ lessonId }: { lessonId: string }) {
         <StepView step={step} onDone={onDone} done={stepDone} />
       </div>
       <div className="row">
+        {['note', 'sequence', 'chord'].includes(step.kind) && !stepDone && (
+          <button className="btn small" onClick={() => onDone(true)} data-testid="skip-step" title="Use this if you played it on your piano and the app cannot hear it">
+            I played it on my piano
+          </button>
+        )}
         <span className="spacer" />
         <button className="btn primary" disabled={step.kind !== 'info' && !stepDone} onClick={next} data-testid="next-step">
           {index + 1 >= lesson.steps.length ? 'Finish lesson' : 'Continue'}
@@ -70,22 +75,21 @@ export function LessonPage({ lessonId }: { lessonId: string }) {
 }
 
 function LessonComplete({ lessonId, title, score }: { lessonId: string; title: string; score: number }) {
-  const progress = useApp((s) => s.songProgress);
   const lessons = useApp((s) => s.lessonProgress);
   const stars = score >= 0.9 ? 3 : score >= 0.7 ? 2 : 1;
-  // What comes next on the path?
-  const here = LEARNING_PATH.findIndex((p) => p.type === 'lesson' && p.id === lessonId);
-  const upcoming = LEARNING_PATH.slice(here + 1).find((p) => p.type === 'lesson' ? !lessons[p.id]?.completed : !progress[p.id]?.completed);
+  const track = trackOfLesson(lessonId);
+  const upcoming = nextLessonInTrack(lessonId, (id) => !!lessons[id]?.completed);
   return (
     <div className="page stack" style={{ maxWidth: 560, textAlign: 'center' }}>
       <h1>Lesson complete</h1>
       <p className="dim">{title}</p>
       <Stars n={stars} big />
       <p>{score >= 0.9 ? 'Spot on. You are ready to use this in a song.' : score >= 0.7 ? 'Solid. A couple of slips are normal; you will see this again in the songs.' : 'You got through it. Come back to this lesson any time, or just move on: songs will reinforce it.'}</p>
-      <div className="row" style={{ justifyContent: 'center' }}>
-        {upcoming && <a className="btn primary" href={upcoming.type === 'lesson' ? `#/lesson/${upcoming.id}` : `#/song/${upcoming.id}`}>Next on your path →</a>}
-        <a className="btn" href="#/songs">Browse songs</a>
-        <a className="btn ghost" href="#/">Your path</a>
+      <div className="row" style={{ justifyContent: 'center', flexWrap: 'wrap' }}>
+        {upcoming && <a className="btn primary" href={`#/lesson/${upcoming}`} data-testid="next-lesson">Next lesson →</a>}
+        {track && <a className={`btn ${upcoming ? '' : 'primary'}`} href={`#/learn/${track.id}`}>{track.title}</a>}
+        <a className="btn ghost" href="#/">All tracks</a>
+        <a className="btn ghost" href="#/songs">Practice a song</a>
       </div>
     </div>
   );
@@ -114,7 +118,7 @@ function InfoView({ step }: { step: Extract<Step, { kind: 'info' }> }) {
   return (<>
     {step.body.map((p, i) => <p key={i}>{p}</p>)}
     <VisualView visual={step.visual} />
-    <p className="dim small">Try the keys: everything on the keyboard makes sound.</p>
+    <p className="dim small">Tap the keys to hear them, or play on your piano.</p>
     {step.visual?.type !== 'keys' && <MiniKeys lo={DEFAULT_RANGE[0]} hi={DEFAULT_RANGE[1]} />}
   </>);
 }
@@ -133,7 +137,7 @@ function useNotes(onNote: (midi: number, ev: InputEvent) => void, onUp?: (midi: 
 
 function Feedback({ kind, text }: { kind: 'good' | 'bad' | 'hint' | null; text: string }) {
   if (!kind || !text) return <div style={{ minHeight: 42 }} />;
-  return <div className={`feedback ${kind === 'bad' ? 'bad' : kind === 'good' ? 'good' : ''}`} style={kind === 'hint' ? { background: 'var(--panel-2)', color: 'var(--text)' } : undefined} data-testid="feedback">{text}</div>;
+  return <div className={`feedback ${kind === 'bad' ? 'bad' : kind === 'good' ? 'good' : ''}`} style={kind === 'hint' ? { background: 'var(--yellow)' } : undefined} data-testid="feedback">{text}</div>;
 }
 
 function useVerdicts() {
@@ -206,7 +210,7 @@ function SequenceView({ step, onDone, done }: { step: SequenceStep; onDone: Done
     <VisualView visual={step.visual} />
     <div className="row" aria-label="progress" data-testid="seq-progress">
       {step.notes.map((n, i) => (
-        <span key={i} className="chip" style={i < progress ? { borderColor: 'var(--good)', color: 'var(--good)' } : i === progress && showHint ? { borderColor: 'var(--accent)' } : undefined}>
+        <span key={i} className="chip" style={i < progress ? { borderColor: 'var(--green)', color: 'var(--green)' } : i === progress && showHint ? { borderColor: 'var(--red)' } : undefined}>
           {i < progress || showHint ? midiToName(n).replace(/\d/, '') : '•'}{step.fingers ? <span className="dim small"> {step.fingers[i]}</span> : null}
         </span>
       ))}
@@ -270,7 +274,7 @@ function ChordView({ step, onDone, done }: { step: ChordStep; onDone: Done; done
     <VisualView visual={step.visual} />
     <div className="row">
       {step.chords.map((c, i) => (
-        <span key={i} className="chip" style={i < chordIdx || (finished.current && i === chordIdx) ? { borderColor: 'var(--good)', color: 'var(--good)' } : i === chordIdx ? { borderColor: 'var(--accent)', color: 'var(--text)' } : undefined}>{c.name}</span>
+        <span key={i} className="chip" style={i < chordIdx || (finished.current && i === chordIdx) ? { borderColor: 'var(--green)', color: 'var(--green)' } : i === chordIdx ? { borderColor: 'var(--red)', color: 'var(--ink)' } : undefined}>{c.name}</span>
       ))}
       <span className="dim small">{mistakes ? `${mistakes} slip${mistakes > 1 ? 's' : ''}` : ''}</span>
     </div>
@@ -384,7 +388,7 @@ function RhythmView({ step, onDone, done }: { step: RhythmStep; onDone: Done; do
         const cls = p.rest ? '' : phase === 'result' ? (hitIdx.has(noteNo) ? 'hit' : 'miss') : '';
         return <div key={i} className={`b ${cls}`} style={{ flex: p.dur, opacity: p.rest ? 0.45 : 1, display: 'grid', placeItems: 'center', fontSize: '0.8rem' }}>{p.rest ? 'rest' : '♩'}</div>;
       })}
-      {phase === 'running' && <div ref={playhead} style={{ position: 'absolute', top: -4, bottom: -4, width: 3, background: 'var(--accent)', borderRadius: 2, left: 0 }} />}
+      {phase === 'running' && <div ref={playhead} style={{ position: 'absolute', top: -4, bottom: -4, width: 3, background: 'var(--red)', borderRadius: 2, left: 0 }} />}
     </div>
     {phase === 'running' && <div className="bignum" style={{ minHeight: 60 }}>{beatLabel || '…'}</div>}
     <div className="tapzone" onPointerDown={() => inputBus.noteOn(60, 'screen')} onPointerUp={() => inputBus.noteOff(60, 'screen')} data-testid="tapzone">

@@ -17,7 +17,20 @@ export function SettingsPage() {
       <h1>Settings</h1>
 
       <section className="card stack">
-        <h2>Your piano</h2>
+        <h2>How you play</h2>
+        <p className="small">
+          The app works with no connection at all: it shows what to play and you play it on your piano (wearing headphones is fine).
+          Everything below is optional, for when you want the app to listen and check you.
+        </p>
+        <Toggle checked={s.hearNotes} onChange={(v) => update({ hearNotes: v })}>Hear the song's notes from this device in Follow mode</Toggle>
+        <Toggle checked={s.showComputerKeys} onChange={(v) => update({ showComputerKeys: v })}>Show computer-keyboard letters on the on-screen keys</Toggle>
+      </section>
+
+      <section className="card stack">
+        <h2>Connect your piano (optional)</h2>
+        <p className="small dim">
+          MIDI is the cable signal a digital piano sends saying which key you pressed. With it, the app can check what you play. Your Yamaha P-115 sends it over its USB TO HOST port.
+        </p>
         {status.kind === 'unsupported' && (
           <p>
             This browser cannot talk to a MIDI keyboard. {isIOS
@@ -53,7 +66,7 @@ export function SettingsPage() {
           <input type="range" min={-100} max={150} step={5} value={s.inputOffsetMs} onChange={(e) => update({ inputOffsetMs: Number(e.target.value) })} />
           <b>{s.inputOffsetMs} ms</b>
         </label>
-        <p className="dim small">Only for Play-along. If you hear yourself playing on time but get marked "late" (common over Bluetooth), raise this a little.</p>
+        <p className="dim small">Only for Scored mode. If you hear yourself playing on time but get marked "late" (common over Bluetooth), raise this a little.</p>
       </section>
 
       <section className="card stack">
@@ -96,7 +109,7 @@ export function SettingsPage() {
         </p>
         <h2>Credits</h2>
         <p className="small dim">
-          Piano sounds: Salamander Grand Piano V3 by Alexander Holm, licensed CC BY 3.0. Notation: VexFlow (MIT). Built-in songs are public-domain tunes with arrangements written for this app.
+          Piano sounds: Salamander Grand Piano V3 by Alexander Holm, licensed CC BY 3.0. Notation: VexFlow (MIT). Font: Jost, SIL Open Font License. Built-in songs are public-domain tunes with arrangements written for this app.
         </p>
       </section>
     </div>

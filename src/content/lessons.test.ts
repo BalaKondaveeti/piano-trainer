@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_RANGE, LESSONS, getLesson } from './lessons';
-import { LEARNING_PATH } from './path';
-import { BUILTIN_SONGS, getBuiltinSong } from './songs';
+import { TRACKS, getTrack, nextLessonInTrack, trackOfLesson } from './tracks';
+import { BUILTIN_SONGS } from './songs';
 import { rhythmLength } from '../lessons/judge';
 
 describe('lessons', () => {
-  it('has the ten lessons the songs refer to, with unique ids', () => {
+  it('has unique ids, including the ten core lessons the songs refer to', () => {
     const ids = LESSONS.map((l) => l.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toEqual(['find-notes', 'treble-staff', 'bass-staff', 'note-lengths', 'rests-time', 'steps-skips', 'accidentals', 'scales', 'triads', 'lead-sheets']);
+    for (const id of ['find-notes', 'treble-staff', 'bass-staff', 'note-lengths', 'rests-time', 'steps-skips', 'accidentals', 'scales', 'triads', 'lead-sheets']) expect(ids).toContain(id);
+    expect(LESSONS.length).toBe(29);
   });
 
   it('every lesson is short, has steps, and ends having asked something', () => {
@@ -85,33 +86,52 @@ describe('lessons', () => {
   });
 });
 
-describe('learning path', () => {
-  it('references real lessons and songs, each once', () => {
+describe('learning tracks', () => {
+  it('are the four separate paths, each lesson in exactly one', () => {
+    expect(TRACKS.map((t) => t.id)).toEqual(['read', 'theory', 'mistakes', 'faster']);
     const seen = new Set<string>();
-    for (const it of LEARNING_PATH) {
-      const key = `${it.type}:${it.id}`;
-      expect(seen.has(key), key).toBe(false);
-      seen.add(key);
-      if (it.type === 'lesson') expect(getLesson(it.id), key).toBeDefined();
-      else expect(getBuiltinSong(it.id), key).toBeDefined();
+    for (const t of TRACKS) for (const id of t.lessons) {
+      expect(getLesson(id), id).toBeDefined();
+      expect(seen.has(id), `${id} appears twice`).toBe(false);
+      seen.add(id);
+    }
+    for (const l of LESSONS) expect(seen.has(l.id), `${l.id} is in no track`).toBe(true);
+  });
+
+  it('have the right sizes', () => {
+    expect(getTrack('read')!.lessons).toHaveLength(8);
+    expect(getTrack('theory')!.lessons).toHaveLength(8);
+    expect(getTrack('mistakes')!.lessons).toHaveLength(7);
+    expect(getTrack('faster')!.lessons).toHaveLength(6);
+  });
+
+  it('start the reading track with finding notes and end with reading a real piece', () => {
+    const t = getTrack('read')!;
+    expect(t.lessons[0]).toBe('find-notes');
+    expect(t.lessons.at(-1)).toBe('read-and-play');
+    expect(t.lessons.indexOf('treble-staff')).toBeLessThan(t.lessons.indexOf('bass-staff'));
+    expect(t.lessons.indexOf('bass-staff')).toBeLessThan(t.lessons.indexOf('grand-staff'));
+  });
+
+  it('teach half steps before scales, and chords before progressions', () => {
+    const t = getTrack('theory')!.lessons;
+    expect(t.indexOf('half-whole')).toBeLessThan(t.indexOf('scales'));
+    expect(t.indexOf('intervals')).toBeLessThan(t.indexOf('triads'));
+    expect(t.indexOf('triads')).toBeLessThan(t.indexOf('chord-progressions'));
+  });
+
+  it('every lesson a song recommends exists', () => {
+    for (const s of BUILTIN_SONGS) for (const id of s.recommendedLessons ?? []) {
+      expect(getLesson(id), `${s.id} -> ${id}`).toBeDefined();
+      expect(trackOfLesson(id), id).toBeDefined();
     }
   });
-  it('covers every lesson and every built-in song', () => {
-    for (const l of LESSONS) expect(LEARNING_PATH.some((p) => p.type === 'lesson' && p.id === l.id), l.id).toBe(true);
-    for (const s of BUILTIN_SONGS) expect(LEARNING_PATH.some((p) => p.type === 'song' && p.id === s.id), s.id).toBe(true);
-  });
-  it('teaches a skill before the songs that need it', () => {
-    const pos = (type: string, id: string) => LEARNING_PATH.findIndex((p) => p.type === type && p.id === id);
-    for (const s of BUILTIN_SONGS) {
-      for (const lesson of s.recommendedLessons ?? []) {
-        expect(pos('lesson', lesson), `${lesson} before ${s.id}`).toBeLessThan(pos('song', s.id));
-      }
-    }
-  });
-  it('goes from find-C to Mary to rhythm to hands together to chords', () => {
-    const order = ['lesson:find-notes', 'song:mary-rh', 'lesson:note-lengths', 'song:ode-rh', 'lesson:bass-staff', 'song:mary-both', 'lesson:triads'];
-    const idx = order.map((k) => LEARNING_PATH.findIndex((p) => `${p.type}:${p.id}` === k));
-    expect([...idx].sort((a, b) => a - b)).toEqual(idx);
-    expect(idx.every((i) => i >= 0)).toBe(true);
+
+  it('finds the next unfinished lesson inside the same track only', () => {
+    const t = getTrack('mistakes')!.lessons;
+    expect(nextLessonInTrack(t[0], () => false)).toBe(t[1]);
+    expect(nextLessonInTrack(t[0], (id) => id === t[1])).toBe(t[2]);
+    expect(nextLessonInTrack(t.at(-1)!, () => false)).toBeUndefined();
+    expect(nextLessonInTrack('nope', () => false)).toBeUndefined();
   });
 });

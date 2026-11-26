@@ -25,8 +25,9 @@ export function snapRange(lo: number, hi: number): [number, number] {
   return [lo - pitchClass(lo), hi + (11 - pitchClass(hi))];
 }
 
-export function buildKeyboard(lo: number, hi: number, width: number): KeyboardLayout {
-  [lo, hi] = snapRange(lo, hi);
+/** `snap: false` keeps the range exactly as given (it must start and end on white keys). */
+export function buildKeyboard(lo: number, hi: number, width: number, snap = true): KeyboardLayout {
+  if (snap) [lo, hi] = snapRange(lo, hi);
   let whites = 0;
   for (let m = lo; m <= hi; m++) if (!isBlackKey(m)) whites++;
   const whiteW = width / whites;
@@ -56,10 +57,33 @@ export function autoRange(noteLo: number, noteHi: number, minOctaves = 3): [numb
   return [Math.max(21, lo), Math.min(108, hi)];
 }
 
+const whiteBelow = (m: number) => { while (isBlackKey(m)) m--; return m; };
+const whiteAbove = (m: number) => { while (isBlackKey(m)) m++; return m; };
+const whitesIn = (lo: number, hi: number) => { let n = 0; for (let m = lo; m <= hi; m++) if (!isBlackKey(m)) n++; return n; };
+
+/**
+ * Tight range for a song: one white key of margin around its lowest and highest notes, never fewer than
+ * `minWhites` white keys (so a five-note tune still has big, easy-to-hit keys without looking empty).
+ * Starts and ends on white keys; the result is meant for buildKeyboard(..., snap = false).
+ */
+export function fitRange(noteLo: number, noteHi: number, minWhites = 10): [number, number] {
+  let lo = whiteBelow(Math.max(21, noteLo - 1));
+  let hi = whiteAbove(Math.min(108, noteHi + 1));
+  let flip = false;
+  while (whitesIn(lo, hi) < minWhites) {
+    if (flip && lo > 21) lo = whiteBelow(lo - 1);
+    else if (hi < 108) hi = whiteAbove(hi + 1);
+    else if (lo > 21) lo = whiteBelow(lo - 1);
+    else break;
+    flip = !flip;
+  }
+  return [lo, hi];
+}
+
 export function rangeFor(setting: 'auto' | '61' | '88', noteLo: number, noteHi: number): [number, number] {
   if (setting === '88') return [21, 108];
   if (setting === '61') return [36, 95]; // C2..B6
-  return autoRange(noteLo, noteHi);
+  return fitRange(noteLo, noteHi);
 }
 
 /** Which key is at (x, y)? y is relative to the top of the keyboard. */
@@ -88,7 +112,7 @@ export interface KeyboardDrawOpts {
   labels?: Map<number, string>; // e.g. computer-keyboard letters
 }
 
-const PRESS_COLOR: Record<PressStatus, string> = { neutral: '#9fcbff', good: COLORS.good, bad: COLORS.bad };
+const PRESS_COLOR: Record<PressStatus, string> = { neutral: '#b9c8e8', good: COLORS.good, bad: COLORS.bad };
 
 function roundRectBottom(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
@@ -117,8 +141,8 @@ export function drawKeyboard(ctx: CanvasRenderingContext2D, layout: KeyboardLayo
       ctx.fill();
       ctx.globalAlpha = 1;
     }
-    ctx.strokeStyle = '#2a3340';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = COLORS.ink;
+    ctx.lineWidth = 1.5;
     ctx.stroke();
   }
   // Black keys on top.
@@ -135,7 +159,8 @@ export function drawKeyboard(ctx: CanvasRenderingContext2D, layout: KeyboardLayo
       ctx.fill();
       ctx.globalAlpha = 1;
     }
-    ctx.strokeStyle = '#000';
+    ctx.strokeStyle = COLORS.ink;
+    ctx.lineWidth = 1.5;
     ctx.stroke();
   }
   // "Press me next" pulse.
@@ -144,8 +169,8 @@ export function drawKeyboard(ctx: CanvasRenderingContext2D, layout: KeyboardLayo
     for (const m of o.hints) {
       const k = layout.byMidi.get(m);
       if (!k) continue;
-      ctx.strokeStyle = `rgba(255,255,255,${a})`;
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = `rgba(224,58,47,${a})`;
+      ctx.lineWidth = 4;
       const h = k.black ? blackH : height;
       roundRectBottom(ctx, k.x + 1.5, top + 1.5, k.w - 3, h - 3, 4);
       ctx.stroke();
@@ -159,13 +184,13 @@ export function drawKeyboard(ctx: CanvasRenderingContext2D, layout: KeyboardLayo
       const cx = k.x + k.w / 2;
       if (o.names && k.w >= 15) {
         const isC = pitchClass(k.midi) === 0;
-        ctx.fillStyle = isC ? '#2c3a52' : '#6d7a8e';
-        ctx.font = `${isC ? 700 : 500} ${Math.max(9, Math.min(13, k.w * 0.42))}px system-ui, sans-serif`;
+        ctx.fillStyle = isC ? '#111111' : '#5b564a';
+        ctx.font = `${isC ? 700 : 500} ${Math.max(9, Math.min(17, k.w * 0.4))}px Jost Variable, system-ui, sans-serif`;
         ctx.fillText(spelledName(k.midi, o.keyName) + (isC ? String(Math.floor(k.midi / 12) - 1) : ''), cx, top + height - 8);
       }
       const lab = o.labels?.get(k.midi);
       if (lab && k.w >= 18) {
-        ctx.fillStyle = '#9a8f78';
+        ctx.fillStyle = '#8a8168';
         ctx.font = `600 ${Math.max(9, Math.min(11, k.w * 0.34))}px ui-monospace, monospace`;
         ctx.fillText(lab, cx, top + height - (o.names ? 24 : 8));
       }

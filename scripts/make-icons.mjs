@@ -4,20 +4,26 @@ import { writeFileSync } from 'node:fs';
 function icon(size, maskable) {
   const c = createCanvas(size, size);
   const g = c.getContext('2d');
-  g.fillStyle = '#0d131b';
+  const ink = '#111111';
+  g.fillStyle = '#f1e9d4';
   g.fillRect(0, 0, size, size);
-  const pad = size * (maskable ? 0.26 : 0.16);
-  const x0 = pad, y0 = pad * 1.1, w = size - pad * 2, h = size - pad * 2.2;
-  g.fillStyle = '#f3efe6';
-  const r = size * 0.05;
-  g.beginPath(); g.roundRect(x0, y0, w, h, r); g.fill();
-  const n = 5, kw = w / n;
-  g.strokeStyle = '#2a3340'; g.lineWidth = Math.max(1, size * 0.008);
+  const pad = size * (maskable ? 0.26 : 0.14);
+  const x0 = pad, y0 = pad, w = size - pad * 2, h = size - pad * 2;
+  const lw = Math.max(2, size * 0.028);
+  // A block of white keys with three Bauhaus black keys: red circle, blue square, yellow triangle underneath.
+  g.fillStyle = '#fffdf6';
+  g.fillRect(x0, y0, w, h);
+  const n = 4, kw = w / n;
+  g.strokeStyle = ink; g.lineWidth = lw;
   for (let i = 1; i < n; i++) { g.beginPath(); g.moveTo(x0 + i * kw, y0); g.lineTo(x0 + i * kw, y0 + h); g.stroke(); }
-  g.fillStyle = '#151a21';
-  for (const i of [1, 2, 4]) g.fillRect(x0 + i * kw - kw * 0.3, y0, kw * 0.6, h * 0.6);
-  g.fillStyle = '#4cc3ff';
-  g.beginPath(); g.roundRect(x0 + kw * 0.12, y0 + h * 0.62, kw * 0.76, h * 0.3, r * 0.6); g.fill();
+  g.fillStyle = ink;
+  for (const i of [1, 2, 3]) g.fillRect(x0 + i * kw - kw * 0.28, y0, kw * 0.56, h * 0.55);
+  const cy = y0 + h * 0.78, r = kw * 0.32;
+  g.fillStyle = '#e03a2f'; g.beginPath(); g.arc(x0 + kw * 0.5, cy, r, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#1f4ea3'; g.fillRect(x0 + kw * 1.5 - r, cy - r, r * 2, r * 2);
+  g.fillStyle = '#f6c11b'; g.beginPath(); g.moveTo(x0 + kw * 2.5, cy - r); g.lineTo(x0 + kw * 2.5 + r, cy + r); g.lineTo(x0 + kw * 2.5 - r, cy + r); g.closePath(); g.fill();
+  g.strokeStyle = ink; g.lineWidth = lw;
+  g.strokeRect(x0, y0, w, h);
   return c.toBuffer('image/png');
 }
 writeFileSync('public/icons/icon-192.png', icon(192, false));

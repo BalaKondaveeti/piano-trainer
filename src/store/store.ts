@@ -4,8 +4,7 @@ import type { Mode, SessionResult } from '../engine/session';
 import { openStorage, type KV } from './db';
 import {
   addPractice, applyLessonResult, applyResult, dayKey,
-  type LessonProgress, type PracticeLog, type SongProgress,
-} from './progress';
+  type LessonProgress, type PracticeLog, type SongProgress, emptyProgress } from './progress';
 
 export interface Settings {
   // views
@@ -18,6 +17,9 @@ export interface Settings {
   keyRange: 'auto' | '61' | '88';
   // practice defaults (remembered between sessions)
   mode: Mode;
+  hearNotes: boolean; // Follow mode: also play your own hand out loud
+  showComputerKeys: boolean; // label the on-screen keys with computer-keyboard letters
+  uiVersion: number;
   hand: HandSel;
   speed: number;
   metronome: boolean;
@@ -43,12 +45,15 @@ export const DEFAULT_SETTINGS: Settings = {
   chordSymbols: true,
   colorHands: false,
   keyRange: 'auto',
-  mode: 'wait',
+  mode: 'follow',
+  hearNotes: false,
+  showComputerKeys: false,
+  uiVersion: 2,
   hand: 'both',
   speed: 1,
   metronome: false,
   countIn: true,
-  backing: true,
+  backing: false,
   appSoundForMidi: false,
   volume: 0.9,
   keyboardShift: 0,
@@ -70,10 +75,23 @@ interface AppState {
   hydrate: () => Promise<void>;
   updateSettings: (patch: Partial<Settings>) => void;
   recordSongResult: (r: SessionResult) => void;
+  setSongLearned: (songId: string, learned: boolean) => void;
   recordLesson: (lessonId: string, score: number) => void;
   addPracticeSeconds: (seconds: number, now?: Date) => void;
   addImportedSong: (song: Song) => Promise<void>;
   removeImportedSong: (id: string) => Promise<void>;
+}
+
+// Older saves had the scored 'wait' mode as the default and the app backing the other hand.
+// The new default is Follow along, which needs no input, so move old saves over once.
+export function migrateSettings(stored: Partial<Settings> | undefined): Settings {
+  const merged: Settings = { ...DEFAULT_SETTINGS, ...(stored ?? {}) };
+  if (!stored || (stored.uiVersion ?? 1) < DEFAULT_SETTINGS.uiVersion) {
+    merged.mode = DEFAULT_SETTINGS.mode;
+    merged.backing = DEFAULT_SETTINGS.backing;
+    merged.uiVersion = DEFAULT_SETTINGS.uiVersion;
+  }
+  return merged;
 }
 
 let kv: KV | null = null;
@@ -104,7 +122,7 @@ export const useApp = create<AppState>()((set, get) => ({
     set({
       ready: true,
       persistent: kv.persistent,
-      settings: { ...DEFAULT_SETTINGS, ...(settings ?? {}) },
+      settings: migrateSettings(settings),
       songProgress: songProgress ?? {},
       lessonProgress: lessonProgress ?? {},
       practiceLog: practiceLog ?? {},
@@ -115,6 +133,11 @@ export const useApp = create<AppState>()((set, get) => ({
   updateSettings(patch) {
     set((s) => ({ settings: { ...s.settings, ...patch } }));
     persist('settings', () => get().settings);
+  },
+
+  setSongLearned(songId, learned) {
+    set((s) => ({ songProgress: { ...s.songProgress, [songId]: { ...(s.songProgress[songId] ?? emptyProgress()), learned } } }));
+    persist('songProgress', () => get().songProgress);
   },
 
   recordSongResult(r) {

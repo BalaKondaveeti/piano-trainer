@@ -10,3 +10,6 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 );
+
+// The canvas views draw text with the same font as the page; make sure it is loaded.
+void document.fonts?.load('700 16px "Jost Variable"');

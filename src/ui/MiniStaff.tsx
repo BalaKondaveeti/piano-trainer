@@ -59,7 +59,7 @@ export function MiniStaff({ staves, keySig = 'C', names = false }: { staves: Sta
         if (names) {
           ctx.save();
           ctx.setFont('Arial', 12, 'bold');
-          ctx.setFillStyle('#444a57');
+          ctx.setFillStyle('#111111');
           b.notes.forEach((note, i) => {
             const n = b.spec.notes[i];
             if (n.rest) return;

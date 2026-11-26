@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, type MutableRefObject } from 'react';
 import { getKeyboard, midi } from '../app/runtime';
+import { useApp } from '../store/store';
 import { inputBus } from '../input/bus';
 import { midiToKeyLabel } from '../input/computerKeyboard';
 import { buildKeyboard, drawKeyboard, keyAt, type KeyTint, type PressStatus } from '../views/keyboard';
@@ -67,7 +68,7 @@ export function MiniKeys({ lo, hi, names = false, highlight = [], hints = [], ve
       const pressed = new Map<number, PressStatus>();
       for (const m of held.keys()) pressed.set(m, verdicts?.current.get(m) ?? 'neutral');
       const labels = new Map<number, string>();
-      if (!midiConnected) {
+      if (!midiConnected && useApp.getState().settings.showComputerKeys) {
         const shift = getKeyboard()?.getOctaveShift() ?? 0;
         for (const k of layout.keys) { const l = midiToKeyLabel(k.midi, shift); if (l) labels.set(k.midi, l); }
       }

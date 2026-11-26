@@ -34,8 +34,9 @@ export function MicBanner() {
   if (st.state !== 'on') return null;
   return (
     <div className="mic-banner small" data-testid="mic-banner">
-      Listening through the microphone. Single notes work well; chords are harder to hear, so playing any one note of a chord counts.
+      Listening: {st.midi !== null ? <b data-testid="mic-note">{midiToName(st.midi)}</b> : <span className="dim">…</span>}. Single notes work well; chords are harder to hear, so playing any one note of a chord counts.
       {headphones ? ' Headphones mode: the app can play the other hand and the metronome.' : ' The metronome, count-in clicks and the other hand are muted so the microphone does not hear them. Wear headphones and switch that on in Settings to hear them.'}
+      {' '}<button className="btn small" onClick={() => mic.stop()} data-testid="mic-stop">Stop listening</button>
     </div>
   );
 }

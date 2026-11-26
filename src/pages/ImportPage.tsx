@@ -93,7 +93,7 @@ export function ImportPage() {
         />
       </div>
 
-      {error && <div className="card" role="alert" data-testid="import-error" style={{ borderColor: '#6b3a3a', color: '#ffb4b4' }}>{error}</div>}
+      {error && <div className="card" role="alert" data-testid="import-error" style={{ background: '#f6c9c4' }}>{error}</div>}
 
       {score && opts && (
         <div className="card stack" data-testid="import-form">
@@ -174,7 +174,7 @@ export function ImportPage() {
             </ul>
           )}
 
-          {built.error && <div role="alert" data-testid="import-build-error" style={{ color: '#ffb4b4' }}>{built.error}</div>}
+          {built.error && <div role="alert" data-testid="import-build-error" style={{ color: 'var(--red)', fontWeight: 700 }}>{built.error}</div>}
           {built.song && (
             <>
               <div className="row dim small" data-testid="import-summary">
