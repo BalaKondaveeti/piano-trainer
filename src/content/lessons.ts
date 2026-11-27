@@ -96,10 +96,10 @@ const CORE_LESSONS: Lesson[] = [
         visual: { type: 'staff', staves: [{ clef: 'treble', notes: [C4, D4, E4, F4, G4].map((m) => ({ midi: m, len: 'q' as const })) }], names: false },
       },
       {
-        kind: 'info', title: 'The treble clef marks the G line',
+        kind: 'info', title: 'The treble clef points out one note: G',
         body: [
-          'The curly symbol at the start is the treble clef. It is used for higher notes, usually played by your right hand.',
-          'Its curl wraps around the second line from the bottom. A note on that line is G. This is your first anchor note.',
+          'Remember: the treble clef is the curly sign at the start, and it tells you what the lines mean. Look at its curl: it winds around the second line from the bottom. That is the clef saying “this line is G”.',
+          'So a note drawn on that line is G. That is your first anchor: one note you can always find, and you work out the rest from it.',
         ],
         visual: { type: 'staff', staves: [{ clef: 'treble', notes: [{ midi: G4, len: 'w' }] }], names: true },
       },
@@ -146,12 +146,20 @@ const CORE_LESSONS: Lesson[] = [
     summary: 'The staff your left hand reads: same five lines, different names.',
     steps: [
       {
-        kind: 'info', title: 'Same idea, lower notes',
+        kind: 'info', title: 'The bass clef: the same five lines, lower notes',
         body: [
-          'The bass clef is for lower notes, usually played by the left hand. The two dots of the clef surround the fourth line, which is F.',
-          'Lines, bottom to top: G B D F A (Good Boys Do Fine Always). Spaces: A C E G (All Cows Eat Grass).',
+          'Remember: a clef is the sign at the start that tells you what the lines mean. The bass clef looks like a backwards C with two dots, and “bass” means low. It is for the low notes, usually played by your left hand.',
+          'The same five lines now stand for different, lower notes. The two dots of the clef sit on either side of the fourth line from the bottom, and that line is F. That is your anchor in the bass staff.',
         ],
-        visual: { type: 'staff', staves: [{ clef: 'bass', notes: [43, 47, 50, 53, 57].map((m) => ({ midi: m, len: 'q' as const })) }], names: true },
+        visual: { type: 'staff', staves: [{ clef: 'bass', notes: [{ midi: 53, len: 'w' }] }], names: true },
+      },
+      {
+        kind: 'info', title: 'Count from F',
+        body: [
+          'Just like on the treble staff, notes next to each other on the page are next-door white keys. From F (the line between the dots), the space above is G and the line above that is A. The space below F is E and the line below is D.',
+          'You can find any bass note by counting from that one anchor. Memory phrases exist, but you do not need them yet.',
+        ],
+        visual: { type: 'staff', staves: [{ clef: 'bass', notes: [50, 52, 53, 55, 57].map((m) => ({ midi: m, len: 'q' as const })) }], names: true },
       },
       {
         kind: 'info', title: 'Middle C sits between the two staves',
@@ -178,8 +186,8 @@ const CORE_LESSONS: Lesson[] = [
       {
         kind: 'info', title: 'Notes share out the beat',
         body: [
-          'The shape of a note tells you how long to hold it. A quarter note gets one beat. A half note gets two, a whole note four, and an eighth note half a beat.',
-          'Count steadily and let the notes fit in: "1 2 3 4".',
+          'Music has a steady pulse, like a ticking clock or your footsteps. Each tick is called a beat. You can tap your foot to it.',
+          'The shape of a note tells you how many beats to hold it for. A quarter note gets one beat. A half note gets two, a whole note four, and an eighth note half a beat. Count steadily and let the notes fit in: "1 2 3 4".',
         ],
         visual: { type: 'staff', staves: [{ clef: 'treble', notes: [{ midi: B4, len: 'w' }, { midi: B4, len: 'h' }, { midi: B4, len: 'q' }, { midi: B4, len: '8' }, { midi: B4, len: '8' }] }] },
       },

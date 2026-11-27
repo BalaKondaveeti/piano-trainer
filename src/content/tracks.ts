@@ -17,7 +17,7 @@ export const TRACKS: Track[] = [
     title: 'Read sheet music',
     tagline: 'Lines, spaces, clefs and rhythm: turn the page into notes.',
     color: 'red',
-    lessons: ['find-notes', 'treble-staff', 'bass-staff', 'grand-staff', 'note-lengths', 'rests-time', 'steps-skips', 'read-and-play'],
+    lessons: ['find-notes', 'sheet-basics', 'treble-staff', 'bass-staff', 'grand-staff', 'note-lengths', 'rests-time', 'steps-skips', 'read-and-play'],
   },
   {
     id: 'theory',
@@ -51,3 +51,16 @@ export function nextLessonInTrack(lessonId: string, done: (id: string) => boolea
   if (!t) return undefined;
   return t.lessons.slice(t.lessons.indexOf(lessonId) + 1).find((id) => !done(id));
 }
+
+/** Plain-language definitions shown under the reading track, for anyone who meets a word they do not know. */
+export const GLOSSARY: { term: string; meaning: string }[] = [
+  { term: 'Staff', meaning: 'The five horizontal lines the notes sit on.' },
+  { term: 'Note', meaning: 'An oval dot on the staff. Where it sits says which key; its shape says how long.' },
+  { term: 'Clef', meaning: 'The sign at the start of the staff that says which notes the lines stand for. You never play it.' },
+  { term: 'Treble clef', meaning: 'The curly clef for high notes, usually the right hand. Its curl circles the G line.' },
+  { term: 'Bass clef', meaning: 'The backwards-C clef with two dots, for low notes, usually the left hand. Its dots surround the F line.' },
+  { term: 'Ledger line', meaning: 'A short extra line for a note too high or low for the staff. Middle C hangs on one.' },
+  { term: 'Beat', meaning: 'The steady pulse of music, like tapping your foot.' },
+  { term: 'Bar', meaning: 'A small chunk of music between two vertical bar lines, with a fixed number of beats.' },
+  { term: 'Time signature', meaning: 'The two stacked numbers at the start (like 4/4). The top one is how many beats are in each bar.' },
+];

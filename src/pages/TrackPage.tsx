@@ -1,5 +1,5 @@
 import { getLesson } from '../content/lessons';
-import { getTrack } from '../content/tracks';
+import { GLOSSARY, getTrack } from '../content/tracks';
 import { useApp } from '../store/store';
 
 export function TrackPage({ trackId }: { trackId: string }) {
@@ -33,6 +33,16 @@ export function TrackPage({ trackId }: { trackId: string }) {
           );
         })}
       </div>
+      {track.id === 'read' && (
+        <details className="card" data-testid="glossary">
+          <summary>Sheet music words, in plain English</summary>
+          <dl style={{ margin: '12px 0 0' }}>
+            {GLOSSARY.map((g) => (
+              <div key={g.term} style={{ marginBottom: 8 }}><dt style={{ fontWeight: 800 }}>{g.term}</dt><dd style={{ margin: 0 }}>{g.meaning}</dd></div>
+            ))}
+          </dl>
+        </details>
+      )}
     </div>
   );
 }

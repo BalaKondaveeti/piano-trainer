@@ -282,7 +282,7 @@ try {
   await page.goto(URL + '#/', { waitUntil: 'networkidle0' });
   const trackCards = await page.$$eval('[data-testid="tracks"] .track-card', (e) => e.map((x) => x.textContent));
   check(trackCards.length === 4, `Learn has four separate tracks (${trackCards.length})`);
-  for (const [id, n] of [['read', 8], ['theory', 8], ['mistakes', 7], ['faster', 6]]) {
+  for (const [id, n] of [['read', 9], ['theory', 8], ['mistakes', 7], ['faster', 6]]) {
     await page.goto(URL + '#/learn/' + id, { waitUntil: 'networkidle0' });
     const count = await page.$$eval('[data-testid="path"] .node', (e) => e.length);
     check(count === n, `track "${id}" lists ${n} lessons (${count})`);
@@ -367,7 +367,7 @@ try {
   await page.evaluate(() => window.__piano.store.getState().addPracticeSeconds(150));
   await page.goto(URL + '#/', { waitUntil: 'networkidle0' });
   const counts = await page.$$eval('[data-testid="tracks"] .track-card .small b', (e) => e.map((x) => Number(x.textContent)));
-  check(counts.join() === '8,8,7,6', `every track shows its lessons as finished (${counts.join('/')})`);
+  check(counts.join() === '9,8,7,6', `every track shows its lessons as finished (${counts.join('/')})`);
   const todayMin = Number(await page.$eval('[data-testid="today-min"]', (e) => e.textContent));
   const streakDays = Number(await page.$eval('[data-testid="streak"]', (e) => e.textContent));
   check(todayMin >= 2, `today's practice minutes shown (${todayMin})`);
