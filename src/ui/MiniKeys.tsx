@@ -33,6 +33,7 @@ export function MiniKeys({ lo, hi, names = false, highlight = [], hints = [], ve
     const pointers = new Map<number, number>();
     let layout = buildKeyboard(lo, hi, Math.max(200, el.clientWidth));
     let h = 120;
+    const PAD = 22; // room above the keys for the "Middle C" arrow
     let dpr = 1;
     let raf = 0;
     let midiConnected = false;
@@ -44,9 +45,9 @@ export function MiniKeys({ lo, hi, names = false, highlight = [], hints = [], ve
       h = Math.round(Math.max(96, Math.min(150, layout.whiteW * 4.6)));
       dpr = Math.min(2, window.devicePixelRatio || 1);
       cv.width = Math.round(w * dpr);
-      cv.height = Math.round(h * dpr);
+      cv.height = Math.round((h + PAD) * dpr);
       cv.style.width = `${w}px`;
-      cv.style.height = `${h}px`;
+      cv.style.height = `${h + PAD}px`;
     };
     resize();
     const ro = new ResizeObserver(resize);
@@ -62,7 +63,7 @@ export function MiniKeys({ lo, hi, names = false, highlight = [], hints = [], ve
 
     const draw = (now: number) => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, layout.width, h);
+      ctx.clearRect(0, 0, layout.width, h + PAD);
       const lit = new Map<number, KeyTint>();
       for (const m of hl) lit.set(m, { color: COLORS.accent, alpha: 0.85 });
       const pressed = new Map<number, PressStatus>();
@@ -72,14 +73,40 @@ export function MiniKeys({ lo, hi, names = false, highlight = [], hints = [], ve
         const shift = getKeyboard()?.getOctaveShift() ?? 0;
         for (const k of layout.keys) { const l = midiToKeyLabel(k.midi, shift); if (l) labels.set(k.midi, l); }
       }
-      drawKeyboard(ctx, layout, 0, h, { names, keyName: 'C', lit, pressed, hints: hs, pulse: 0.5 + 0.5 * Math.sin(now / 180), labels });
+      drawKeyboard(ctx, layout, PAD, h, { names, keyName: 'C', lit, pressed, hints: hs, pulse: 0.5 + 0.5 * Math.sin(now / 180), labels });
+      // Landmarks: every C is named, and middle C gets a red arrow so a beginner can always find it.
+      ctx.textAlign = 'center';
+      if (!names) {
+        ctx.fillStyle = COLORS.ink;
+        ctx.font = `700 ${Math.max(10, Math.min(14, layout.whiteW * 0.5))}px Jost Variable, system-ui, sans-serif`;
+        for (const k of layout.keys) if (!k.black && k.midi % 12 === 0) ctx.fillText(`C${Math.floor(k.midi / 12) - 1}`, k.x + k.w / 2, PAD + h - 8);
+      }
+      const mc = layout.byMidi.get(60);
+      if (mc) {
+        const cx = mc.x + mc.w / 2;
+        ctx.fillStyle = COLORS.accent;
+        ctx.strokeStyle = COLORS.ink;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, PAD - 1);
+        ctx.lineTo(cx - 6, PAD - 10);
+        ctx.lineTo(cx + 6, PAD - 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.font = '800 11px Jost Variable, system-ui, sans-serif';
+        const label = 'MIDDLE C';
+        const tw = ctx.measureText(label).width;
+        ctx.fillStyle = COLORS.accent;
+        ctx.fillText(label, Math.max(tw / 2 + 2, Math.min(layout.width - tw / 2 - 2, cx)), 10);
+      }
       raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);
 
     const hit = (e: PointerEvent) => {
       const r = cv.getBoundingClientRect();
-      return keyAt(layout, e.clientX - r.left, e.clientY - r.top, h);
+      return keyAt(layout, e.clientX - r.left, e.clientY - r.top - PAD, h);
     };
     const down = (e: PointerEvent) => {
       const m = hit(e);

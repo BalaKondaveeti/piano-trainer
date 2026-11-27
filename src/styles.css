@@ -39,7 +39,8 @@ p { margin: 0 0 0.6em; line-height: 1.5; }
 .app { display: flex; flex-direction: column; height: 100%; padding-top: env(safe-area-inset-top); }
 .topbar { display: flex; align-items: center; gap: 14px; padding: 8px 16px; border-bottom: 4px solid var(--ink); background: var(--paper); flex-wrap: wrap; }
 .brand { font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; display: flex; align-items: center; gap: 9px; font-size: 1.05rem; color: var(--ink); }
-.brand svg { width: 34px; height: 26px; }
+.brand svg { width: 46px; height: 35px; }
+.brand:hover svg { transform: rotate(-4deg); }
 .nav { display: flex; gap: 6px; }
 .nav a { padding: 6px 14px; border: var(--bw) solid var(--ink); background: var(--white); color: var(--ink); font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.85rem; }
 .nav a:hover { background: var(--yellow); }

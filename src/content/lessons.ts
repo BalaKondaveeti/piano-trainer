@@ -39,7 +39,7 @@ export interface Lesson {
 
 export const DEFAULT_RANGE: [number, number] = [48, 83]; // C3 .. B5
 
-const C4 = 60, D4 = 62, E4 = 64, F4 = 65, G4 = 67, A4 = 69, B4 = 71, C5 = 72;
+const C4 = 60, D4 = 62, E4 = 64, F4 = 65, G4 = 67, A4 = 69, B4 = 71;
 const q = (n = 1): { dur: number; rest?: boolean }[] => Array.from({ length: n }, () => ({ dur: 1 }));
 
 const CORE_LESSONS: Lesson[] = [
@@ -66,8 +66,16 @@ const CORE_LESSONS: Lesson[] = [
         body: ['From C the white keys go C, D, E, F, G, A, B and then C again. D sits between the pair of black keys, E is just right of them. G, A and B live inside the group of three.'],
         visual: { type: 'keys', highlight: [60, 62, 64, 65, 67, 69, 71, 72], names: true },
       },
-      { kind: 'note', title: 'Middle C', prompt: 'Play middle C: the C nearest the middle of the keyboard.', accept: [C4],
-        hint: 'On a piano it is usually the C just left of the keyboard\'s centre.', success: 'Middle C is called C4. Your right thumb will live here for your first songs.', hintKeys: [C4] },
+      {
+        kind: 'info', title: 'Which C is middle C?',
+        body: [
+          'Every C looks the same, so how do you know which one is “middle”? It is simply the C closest to the centre of your piano. On a full 88-key piano like your Yamaha, count the C keys from the left end: the fourth one is middle C.',
+          'On the screen keyboard in these lessons, middle C always has a red arrow above it and every C is labelled (C3, C4, C5). Middle C is C4. Your right thumb will live here for your first songs.',
+        ],
+        visual: { type: 'keys', highlight: [C4], names: false },
+      },
+      { kind: 'note', title: 'Middle C', prompt: 'Play middle C: the key under the red arrow on screen, or the fourth C from the left end of your piano.', accept: [C4],
+        hint: 'Find the red arrow labelled MIDDLE C. On a real 88-key piano count the Cs from the left end: 1, 2, 3, then 4: that one.', success: 'Middle C is called C4. Your right thumb will live here for your first songs.', hintKeys: [C4] },
       { kind: 'sequence', title: 'Walk up', prompt: 'Play C D E F G, going up one white key at a time.', notes: [C4, D4, E4, F4, G4], fingers: [1, 2, 3, 4, 5],
         hint: 'Start on middle C and move right, always to the next white key.', success: 'That is a five-finger position: one finger per note.' },
       { kind: 'choice', title: 'Quick check', prompt: 'Which white key sits between the two black keys of a pair?', options: ['C', 'D', 'E'], answer: 1, explain: 'D is in the middle of the pair. C is on the left and E on the right.', visual: { type: 'keys', highlight: [], names: false } },
@@ -77,30 +85,58 @@ const CORE_LESSONS: Lesson[] = [
     id: 'treble-staff',
     title: 'Reading the treble staff',
     minutes: 5,
-    summary: 'The five lines and four spaces your right hand reads, and how to name them quickly.',
+    summary: 'Start from two notes you can always find, then count outward. No memorising yet.',
     steps: [
       {
-        kind: 'info', title: 'Lines and spaces',
+        kind: 'info', title: 'Higher on the page, higher on the piano',
         body: [
-          'Music is written on five lines called a staff. Higher on the staff means higher on the piano. The treble clef curls around the second line, which is G.',
-          'The notes on the lines, bottom to top, are E G B D F. A handy phrase: Every Good Boy Does Fine.',
+          'Music is written on five lines called a staff. Each note sits either on a line or in a space between lines.',
+          'The only rule to start with: the higher a note is on the staff, the further right it is on the piano. Notes that climb the page climb the keyboard.',
         ],
-        visual: { type: 'staff', staves: [{ clef: 'treble', notes: [E4, G4, B4, 74, 77].map((m) => ({ midi: m, len: 'q' as const })) }], names: true },
+        visual: { type: 'staff', staves: [{ clef: 'treble', notes: [C4, D4, E4, F4, G4].map((m) => ({ midi: m, len: 'q' as const })) }], names: false },
       },
       {
-        kind: 'info', title: 'The spaces spell a word',
-        body: ['The four spaces, bottom to top, are F A C E. They spell FACE. Between them, the lines and spaces together climb through every white key.'],
-        visual: { type: 'staff', staves: [{ clef: 'treble', notes: [F4, A4, C5, 76].map((m) => ({ midi: m, len: 'q' as const })) }], names: true },
+        kind: 'info', title: 'The treble clef marks the G line',
+        body: [
+          'The curly symbol at the start is the treble clef. It is used for higher notes, usually played by your right hand.',
+          'Its curl wraps around the second line from the bottom. A note on that line is G. This is your first anchor note.',
+        ],
+        visual: { type: 'staff', staves: [{ clef: 'treble', notes: [{ midi: G4, len: 'w' }] }], names: true },
       },
-      { kind: 'note', title: 'Read a line note', prompt: 'Play this note.', accept: [G4], visual: { type: 'staff', staves: [{ clef: 'treble', notes: [{ midi: G4, len: 'w' }] }] },
-        hint: 'It sits on the second line: the line the clef curls around. That is G.', success: 'G: the clef\'s own line.', hintKeys: [G4] },
-      { kind: 'note', title: 'Read a space note', prompt: 'Play this note.', accept: [A4], visual: { type: 'staff', staves: [{ clef: 'treble', notes: [{ midi: A4, len: 'w' }] }] },
-        hint: 'It is in the second space. Spaces spell F A C E, so the second one is A.', success: 'A, the second space.', hintKeys: [A4] },
-      { kind: 'note', title: 'Below the staff', prompt: 'Play this note.', accept: [C4], visual: { type: 'staff', staves: [{ clef: 'treble', notes: [{ midi: C4, len: 'w' }] }] },
-        hint: 'The little extra line under the staff is a ledger line. A note on it is middle C.', success: 'Middle C hangs on its own ledger line below the staff.', hintKeys: [C4] },
-      { kind: 'sequence', title: 'Read a phrase', prompt: 'Play these notes in order.', notes: [E4, G4, F4, D4, C4],
-        visual: { type: 'staff', staves: [{ clef: 'treble', notes: [E4, G4, F4, D4, C4].map((m) => ({ midi: m, len: 'q' as const })) }] },
-        hint: 'Start on the bottom line (E). Follow the notes: up to G, down a step to F, and on down.', success: 'You just read a melody from the staff.' },
+      {
+        kind: 'info', title: 'Your second anchor: middle C',
+        body: [
+          'Middle C is the note that sits just below the staff, on its own little extra line. That extra line is called a ledger line.',
+          'Two anchors are enough for now: middle C below the staff, and G on the clef’s line. You can work out the others by counting from them.',
+        ],
+        visual: { type: 'staff', staves: [{ clef: 'treble', notes: [{ midi: C4, len: 'w' }] }], names: true },
+      },
+      { kind: 'note', title: 'Anchor: middle C', prompt: 'Play this note.', accept: [C4], visual: { type: 'staff', staves: [{ clef: 'treble', notes: [{ midi: C4, len: 'w' }] }] },
+        hint: 'It hangs on its own little line under the staff: middle C. On screen, look for the red arrow.', success: 'Middle C: hanging below the staff.', hintKeys: [C4] },
+      { kind: 'note', title: 'Anchor: G', prompt: 'Play this note.', accept: [G4], visual: { type: 'staff', staves: [{ clef: 'treble', notes: [{ midi: G4, len: 'w' }] }] },
+        hint: 'It is on the second line from the bottom, where the clef curls. That is G. From middle C it is five white keys up.', success: 'G: the clef’s own line.', hintKeys: [G4] },
+      {
+        kind: 'info', title: 'Count from an anchor',
+        body: [
+          'Notes next to each other on the staff are next-door white keys. From G, the next note up sits in the space just above the line: that is A. The line above that is B.',
+          'Line, space, line, space: each step on the page is one white key on the piano.',
+        ],
+        visual: { type: 'staff', staves: [{ clef: 'treble', notes: [G4, A4, B4].map((m) => ({ midi: m, len: 'q' as const })) }], names: true },
+      },
+      { kind: 'note', title: 'One step up from G', prompt: 'Play this note.', accept: [A4], visual: { type: 'staff', staves: [{ clef: 'treble', notes: [{ midi: A4, len: 'w' }] }] },
+        hint: 'It is in the space just above the G line. One white key up from G is A.', success: 'A: the next white key after G.', hintKeys: [A4] },
+      { kind: 'sequence', title: 'Read three steps', prompt: 'Play these notes in order: start on middle C and step up.', notes: [C4, D4, E4],
+        visual: { type: 'staff', staves: [{ clef: 'treble', notes: [C4, D4, E4].map((m) => ({ midi: m, len: 'q' as const })) }] },
+        hint: 'C is the note under the staff, D is just below the bottom line, and E sits on the bottom line. Each is the next white key.', success: 'You just read a tiny melody.' },
+      {
+        kind: 'info', title: 'Optional shortcut for later',
+        body: [
+          'Many people memorise the lines as E G B D F (Every Good Boy Does Fine) and the spaces as F A C E (they spell FACE). It helps, but you do not need it yet: counting from your two anchors works fine, and the shortcut sticks naturally with practice.',
+        ],
+      },
+      { kind: 'sequence', title: 'Read a short phrase', prompt: 'Play these notes in order.', notes: [G4, A4, B4, A4, G4],
+        visual: { type: 'staff', staves: [{ clef: 'treble', notes: [G4, A4, B4, A4, G4].map((m) => ({ midi: m, len: 'q' as const })) }] },
+        hint: 'Start on the clef’s line (G). Step up to A, up to B, then back down to A and G.', success: 'You read that melody from the staff.' },
     ],
   },
   {

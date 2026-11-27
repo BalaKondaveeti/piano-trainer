@@ -293,6 +293,13 @@ try {
   check(/Finding notes/.test(startHere), 'Learn suggests the first lesson to start with');
   const navLabels = await page.$$eval('.nav a', (a) => a.map((x) => x.textContent));
   check(navLabels.join() === 'Learn,Practice,Settings', `Learn and Practice are separate tabs (${navLabels.join()})`);
+  await page.goto(URL + '#/settings', { waitUntil: 'networkidle0' });
+  await page.click('[data-testid="logo"]');
+  await sleep(200);
+  check(await page.evaluate(() => location.hash === '#/' || location.hash === ''), 'the logo in the top left takes you home from another tab');
+  await page.goto(URL + '#/lesson/find-notes', { waitUntil: 'networkidle0' });
+  check(!(await page.$('.topbar')) && !(await page.$('[data-testid="logo"]')), 'no logo or top bar on a lesson screen');
+  await page.goto(URL + '#/', { waitUntil: 'networkidle0' });
 
   // A wrong key is reported, the right key unlocks the next step.
   await page.goto(URL + '#/lesson/find-notes', { waitUntil: 'networkidle0' });
