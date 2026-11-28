@@ -9,7 +9,7 @@ describe('lessons', () => {
     const ids = LESSONS.map((l) => l.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ['find-notes', 'treble-staff', 'bass-staff', 'note-lengths', 'rests-time', 'steps-skips', 'accidentals', 'scales', 'triads', 'lead-sheets']) expect(ids).toContain(id);
-    expect(LESSONS.length).toBe(30);
+    expect(LESSONS.length).toBe(31);
   });
 
   it('every lesson is short, has steps, and ends having asked something', () => {
@@ -99,7 +99,7 @@ describe('learning tracks', () => {
   });
 
   it('have the right sizes', () => {
-    expect(getTrack('read')!.lessons).toHaveLength(9);
+    expect(getTrack('read')!.lessons).toHaveLength(10);
     expect(getTrack('theory')!.lessons).toHaveLength(8);
     expect(getTrack('mistakes')!.lessons).toHaveLength(7);
     expect(getTrack('faster')!.lessons).toHaveLength(6);
@@ -109,8 +109,7 @@ describe('learning tracks', () => {
     const t = getTrack('read')!;
     expect(t.lessons[0]).toBe('find-notes');
     expect(t.lessons.at(-1)).toBe('read-and-play');
-    expect(t.lessons.indexOf('sheet-basics')).toBe(1);
-    expect(t.lessons.indexOf('sheet-basics')).toBeLessThan(t.lessons.indexOf('treble-staff'));
+    expect(t.lessons.slice(0, 4)).toEqual(['find-notes', 'staff-basics', 'clef-basics', 'treble-staff']);
     expect(t.lessons.indexOf('treble-staff')).toBeLessThan(t.lessons.indexOf('bass-staff'));
     expect(t.lessons.indexOf('bass-staff')).toBeLessThan(t.lessons.indexOf('grand-staff'));
   });

@@ -9,6 +9,7 @@ import { ChordTracker, judgeNote, judgeRhythm, rhythmLength, rhythmOnsets, Seque
 import { useApp } from '../store/store';
 import { MiniKeys } from '../ui/MiniKeys';
 import { MiniStaff } from '../ui/MiniStaff';
+import { StaffDiagram } from '../ui/StaffDiagram';
 import type { PressStatus } from '../views/keyboard';
 import { Stars } from '../ui/widgets';
 
@@ -110,6 +111,7 @@ function StepView({ step, onDone, done }: { step: Step; onDone: Done; done: bool
 
 function VisualView({ visual }: { visual?: Visual }) {
   if (!visual) return null;
+  if (visual.type === 'diagram') return <StaffDiagram name={visual.name} />;
   if (visual.type === 'staff') return <MiniStaff staves={visual.staves} keySig={visual.key} names={visual.names} />;
   return <MiniKeys lo={DEFAULT_RANGE[0]} hi={DEFAULT_RANGE[1]} names={visual.names} highlight={visual.highlight} />;
 }
@@ -118,8 +120,7 @@ function InfoView({ step }: { step: Extract<Step, { kind: 'info' }> }) {
   return (<>
     {step.body.map((p, i) => <p key={i}>{p}</p>)}
     <VisualView visual={step.visual} />
-    <p className="dim small">Tap the keys to hear them, or play on your piano.</p>
-    {step.visual?.type !== 'keys' && <MiniKeys lo={DEFAULT_RANGE[0]} hi={DEFAULT_RANGE[1]} />}
+    {step.visual?.type === 'keys' && <p className="dim small">Tap the keys to hear them, or play on your piano.</p>}
   </>);
 }
 

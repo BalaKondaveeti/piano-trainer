@@ -6,45 +6,68 @@ const qs = (ms: number[]) => ms.map((m) => ({ midi: m, len: 'q' as const }));
 
 export const READ_LESSONS: Lesson[] = [
   {
-    id: 'sheet-basics',
-    title: 'Sheet music from zero: the signs on the page',
-    minutes: 5,
-    summary: 'What the staff, the clef, a note and a ledger line actually are, in plain words, before any note names.',
+    id: 'staff-basics',
+    title: 'The staff: lines and spaces',
+    minutes: 4,
+    summary: 'The five lines every note sits on. No note names yet, only how to see where a note is.',
     steps: [
       {
-        kind: 'info', title: 'Sheet music is a map',
-        body: [
-          'Written music tells you two things for every sound: which key to press, and for how long. It does that with a small set of signs. Each sign always means the same thing, like the symbols on a map.',
-          'You do not need to learn them all at once. This lesson names only the signs you will see in the next lessons, one by one.',
-        ],
+        kind: 'info', title: 'Sheet music sits on a staff',
+        body: ['Written music sits on five lines. Together they are called a staff.', 'The gaps between the lines are called spaces. So a staff has five lines and four spaces.'],
+        visual: { type: 'diagram', name: 'staff-parts' },
       },
       {
-        kind: 'info', title: 'The staff: five lines',
-        body: [
-          'The staff is the five horizontal lines that the music sits on. Think of it as a ladder with five rungs.',
-          'A note is the oval dot. It either sits on a line or in a gap between two lines (a space). The higher the note is on the ladder, the higher the sound, and the further to the right it is on the piano.',
-        ],
-        visual: { type: 'staff', staves: [{ clef: 'treble', notes: qs([E4, G4, B4, D4 + 12, F4 + 12]) }], names: false },
+        kind: 'info', title: 'Always count from the bottom',
+        body: ['The lowest line is line 1, and the top one is line 5. Spaces are counted from the bottom too: the lowest space is space 1.'],
+        visual: { type: 'diagram', name: 'staff-parts' },
+      },
+      { kind: 'choice', title: 'How many lines?', prompt: 'How many lines does a staff have?', options: ['3', '5', '8'], answer: 1, explain: 'Five lines, and four spaces between them.' },
+      {
+        kind: 'info', title: 'A note is an oval',
+        body: ['Each oval is a note. A note is either ON a line, with the line going through it, or IN a space, sitting between two lines.'],
+        visual: { type: 'staff', staves: [{ clef: 'treble', notes: [{ midi: 64, len: 'q' }, { midi: 65, len: 'q' }] }], names: false },
+      },
+      { kind: 'choice', title: 'Line or space?', prompt: 'Is this note on a line or in a space?', visual: { type: 'staff', staves: [{ clef: 'treble', notes: [{ midi: 64, len: 'w' }] }], names: false }, options: ['On a line', 'In a space'], answer: 0, explain: 'The line goes right through this note, so it is on a line (the bottom line).' },
+      { kind: 'choice', title: 'Line or space?', prompt: 'Is this note on a line or in a space?', visual: { type: 'staff', staves: [{ clef: 'treble', notes: [{ midi: 65, len: 'w' }] }], names: false }, options: ['On a line', 'In a space'], answer: 1, explain: 'This note sits in the gap above the bottom line, so it is in a space.' },
+      { kind: 'choice', title: 'Line or space?', prompt: 'Is this note on a line or in a space?', visual: { type: 'staff', staves: [{ clef: 'treble', notes: [{ midi: 67, len: 'w' }] }], names: false }, options: ['On a line', 'In a space'], answer: 0, explain: 'The line goes through the middle of this note: on a line (line 2).' },
+      { kind: 'choice', title: 'Line or space?', prompt: 'Is this note on a line or in a space?', visual: { type: 'staff', staves: [{ clef: 'treble', notes: [{ midi: 69, len: 'w' }] }], names: false }, options: ['On a line', 'In a space'], answer: 1, explain: 'This note sits between line 2 and line 3: in a space.' },
+      {
+        kind: 'info', title: 'Higher on the page means higher sound',
+        body: ['The higher a note is on the staff, the higher it sounds, and the further to the right it is on a piano. Lower on the staff means lower sound and further left.'],
+        visual: { type: 'staff', staves: [{ clef: 'treble', notes: [64, 65, 67, 69, 71].map((m) => ({ midi: m, len: 'q' as const })) }], names: false },
+      },
+      { kind: 'choice', title: 'Up the page', prompt: 'A note is higher on the staff than the one before it. On the piano it is…', options: ['Further left', 'Further right', 'The same key'], answer: 1, explain: 'Higher on the page means higher in sound, and higher notes are to the right on the piano.' },
+    ],
+  },
+  {
+    id: 'clef-basics',
+    title: 'The clef: the sign at the start',
+    minutes: 4,
+    summary: 'What the curly sign at the start of every staff is, and why there are two.',
+    steps: [
+      {
+        kind: 'info', title: 'The sign at the start is called a clef',
+        body: ['Look at the very start of a staff. There is a curly sign there. It is called a clef (say “kleff”).', 'You never play it. It is not a note.'],
+        visual: { type: 'diagram', name: 'treble-clef' },
       },
       {
-        kind: 'info', title: 'The clef: the curly sign at the start',
-        body: [
-          'The curly sign at the far left of every staff is called a clef (say “kleff”). It is not a note and you never play it. It is a label that tells you which notes the lines stand for, like the legend on a map. Without it, the same five lines could mean any notes at all.',
-          'Piano music uses two clefs. The curly one is the treble clef: “treble” just means high, so it is for the higher notes, usually your right hand. The other looks like a backwards C with two dots, and it is called the bass clef: “bass” means low, so it is for the lower notes, usually your left hand.',
-        ],
-        visual: { type: 'staff', staves: [{ clef: 'treble', notes: qs([E4, G4]) }, { clef: 'bass', notes: qs([48, 43]) }], names: false },
+        kind: 'info', title: 'What a clef does',
+        body: ['On its own, five lines do not say which keys to press. The clef is what tells you. It works like the legend on a map: it says what the lines and spaces mean.', 'Different clef, different notes, same five lines.'],
       },
-      { kind: 'choice', title: 'What does a clef do?', prompt: 'What is a clef?', options: ['A note you play', 'A label that says which notes the lines stand for', 'A sign for how fast to play'], answer: 1, explain: 'A clef is not played. It tells you what the lines and spaces mean, like a map legend.' },
-      { kind: 'choice', title: 'Which hand?', prompt: 'The treble clef is for high notes. Which hand usually reads it?', options: ['Right hand', 'Left hand'], answer: 0, explain: 'High notes are on the right of the piano, so the right hand usually reads the treble clef. The left hand usually reads the bass clef.' },
+      { kind: 'choice', title: 'Do you play it?', prompt: 'Do you play the clef?', options: ['Yes, it is the first note', 'No, it tells you what the lines mean'], answer: 1, explain: 'A clef is a label, like a map legend. Only the ovals are notes.' },
       {
-        kind: 'info', title: 'A ledger line is a short extra line',
-        body: [
-          'When a note is too high or too low for the five lines, music adds a tiny extra line just for that note. It is called a ledger line. You will meet one straight away: middle C hangs from a ledger line below the treble staff.',
-          'Two more things you will see, which you can ignore for now. The vertical lines cutting across the staff are bar lines: they split the music into small chunks called bars to make it easier to count. The two numbers stacked at the start (like 4/4) are the time signature, which is about counting. Both have their own lesson later.',
-        ],
-        visual: { type: 'staff', staves: [{ clef: 'treble', notes: [{ midi: C4, len: 'w' }] }], names: false },
+        kind: 'info', title: 'Piano music has two clefs',
+        body: ['The curly one you have been looking at is the treble clef. “Treble” just means high. It is used for the higher notes, usually played with your right hand.'],
+        visual: { type: 'diagram', name: 'treble-clef' },
       },
-      { kind: 'choice', title: 'Going up', prompt: 'A note is higher on the staff than another one. On the piano it is…', options: ['Further left (lower)', 'Further right (higher)', 'Exactly the same key'], answer: 1, explain: 'Higher on the staff means a higher sound, so further right on the piano.' },
+      {
+        kind: 'info', title: 'The other one is the bass clef',
+        body: ['The second clef looks like a backwards C with two dots. It is called the bass clef. “Bass” means low. It is used for the lower notes, usually played with your left hand.'],
+        visual: { type: 'diagram', name: 'bass-clef' },
+      },
+      { kind: 'choice', title: 'Which clef is this?', prompt: 'Which clef is this?', visual: { type: 'diagram', name: 'treble-clef' }, options: ['Treble clef', 'Bass clef'], answer: 0, explain: 'The curly one is the treble clef: high notes, right hand.' },
+      { kind: 'choice', title: 'And this one?', prompt: 'Which clef is this?', visual: { type: 'diagram', name: 'bass-clef' }, options: ['Treble clef', 'Bass clef'], answer: 1, explain: 'The backwards C with two dots is the bass clef: low notes, left hand.' },
+      { kind: 'choice', title: 'Which hand?', prompt: 'You see a staff with a bass clef. Which hand usually plays it?', options: ['Right hand', 'Left hand'], answer: 1, explain: 'Bass means low, and low notes are on the left of the piano, so the left hand usually plays them.' },
     ],
   },
   {

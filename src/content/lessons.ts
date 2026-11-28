@@ -7,7 +7,8 @@ export interface StaffSpec { clef: 'treble' | 'bass'; notes: StaffNote[]; timeSi
 
 export type Visual =
   | { type: 'staff'; staves: StaffSpec[]; key?: string; names?: boolean }
-  | { type: 'keys'; highlight?: number[]; names?: boolean };
+  | { type: 'keys'; highlight?: number[]; names?: boolean }
+  | { type: 'diagram'; name: 'staff-parts' | 'treble-clef' | 'treble-g' | 'bass-clef' | 'bass-f' | 'ledger-c' };
 
 interface Base { title: string; visual?: Visual; range?: [number, number] }
 
@@ -85,23 +86,15 @@ const CORE_LESSONS: Lesson[] = [
     id: 'treble-staff',
     title: 'Reading the treble staff',
     minutes: 5,
-    summary: 'Start from two notes you can always find, then count outward. No memorising yet.',
+    summary: 'Start from two notes you can always find, then count outward. No memorising yet. (Do the staff and clef lessons first.)',
     steps: [
-      {
-        kind: 'info', title: 'Higher on the page, higher on the piano',
-        body: [
-          'Music is written on five lines called a staff. Each note sits either on a line or in a space between lines.',
-          'The only rule to start with: the higher a note is on the staff, the further right it is on the piano. Notes that climb the page climb the keyboard.',
-        ],
-        visual: { type: 'staff', staves: [{ clef: 'treble', notes: [C4, D4, E4, F4, G4].map((m) => ({ midi: m, len: 'q' as const })) }], names: false },
-      },
       {
         kind: 'info', title: 'The treble clef points out one note: G',
         body: [
           'Remember: the treble clef is the curly sign at the start, and it tells you what the lines mean. Look at its curl: it winds around the second line from the bottom. That is the clef saying “this line is G”.',
           'So a note drawn on that line is G. That is your first anchor: one note you can always find, and you work out the rest from it.',
         ],
-        visual: { type: 'staff', staves: [{ clef: 'treble', notes: [{ midi: G4, len: 'w' }] }], names: true },
+        visual: { type: 'diagram', name: 'treble-g' },
       },
       {
         kind: 'info', title: 'Your second anchor: middle C',
@@ -109,7 +102,7 @@ const CORE_LESSONS: Lesson[] = [
           'Middle C is the note that sits just below the staff, on its own little extra line. That extra line is called a ledger line.',
           'Two anchors are enough for now: middle C below the staff, and G on the clef’s line. You can work out the others by counting from them.',
         ],
-        visual: { type: 'staff', staves: [{ clef: 'treble', notes: [{ midi: C4, len: 'w' }] }], names: true },
+        visual: { type: 'diagram', name: 'ledger-c' },
       },
       { kind: 'note', title: 'Anchor: middle C', prompt: 'Play this note.', accept: [C4], visual: { type: 'staff', staves: [{ clef: 'treble', notes: [{ midi: C4, len: 'w' }] }] },
         hint: 'It hangs on its own little line under the staff: middle C. On screen, look for the red arrow.', success: 'Middle C: hanging below the staff.', hintKeys: [C4] },
@@ -151,7 +144,7 @@ const CORE_LESSONS: Lesson[] = [
           'Remember: a clef is the sign at the start that tells you what the lines mean. The bass clef looks like a backwards C with two dots, and “bass” means low. It is for the low notes, usually played by your left hand.',
           'The same five lines now stand for different, lower notes. The two dots of the clef sit on either side of the fourth line from the bottom, and that line is F. That is your anchor in the bass staff.',
         ],
-        visual: { type: 'staff', staves: [{ clef: 'bass', notes: [{ midi: 53, len: 'w' }] }], names: true },
+        visual: { type: 'diagram', name: 'bass-f' },
       },
       {
         kind: 'info', title: 'Count from F',

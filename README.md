@@ -77,7 +77,7 @@ Practice, Import a song. Choose a `.mid` / `.midi`, `.musicxml` / `.xml` or comp
 ## What is in the box
 
 * 8 public-domain songs (Mary Had a Little Lamb, Twinkle Twinkle, Ode to Joy, Au Clair de la Lune, Jingle Bells, Minuet in G, a simplified Pachelbel Canon in D, the opening of Für Elise), each in a right-hand and a hands-together arrangement written for this app, ordered from easiest to hardest, with stars and best score.
-* 30 short lessons in four separate tracks: **Read sheet music** (9), **Music theory basics** (8), **Beginner mistakes** (7) and **Learn faster** (6). Questions are answered on a piano, the computer keyboard or the screen keys.
+* 31 short lessons in four separate tracks: **Read sheet music** (10), **Music theory basics** (8), **Beginner mistakes** (7) and **Learn faster** (6). Questions are answered on a piano, the computer keyboard or the screen keys.
 * A daily-minutes goal and streak on the Learn page.
 
 ## Hosting

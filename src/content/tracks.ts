@@ -17,7 +17,7 @@ export const TRACKS: Track[] = [
     title: 'Read sheet music',
     tagline: 'Lines, spaces, clefs and rhythm: turn the page into notes.',
     color: 'red',
-    lessons: ['find-notes', 'sheet-basics', 'treble-staff', 'bass-staff', 'grand-staff', 'note-lengths', 'rests-time', 'steps-skips', 'read-and-play'],
+    lessons: ['find-notes', 'staff-basics', 'clef-basics', 'treble-staff', 'bass-staff', 'grand-staff', 'note-lengths', 'rests-time', 'steps-skips', 'read-and-play'],
   },
   {
     id: 'theory',
